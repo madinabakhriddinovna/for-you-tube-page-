@@ -1,0 +1,8 @@
+# media stays out of git (too big); project.yaml and notes are kept
+projects/*/clips/
+projects/*/audio/
+projects/*/thumbs/
+projects/*/out/
+projects/*/build/
+projects/_test/
+__pycache__/
