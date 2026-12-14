@@ -1,11 +1,15 @@
-# Project brief: faceless brain-science YouTube channel
+# Project brief: faceless YouTube channel (brain science + my life)
 
 Paste this into a new chat so it knows the plan.
 
 ## Who I am / what I'm making
 - I'm starting a YouTube channel **from zero** (no channel set up yet).
-- Topic: **brain science facts** (neuroscience, psychology, how the brain works in
-  everyday life: focus, sleep, habits, emotions, energy). Partly for myself, too.
+- Topics, a mix of two:
+  - **brain science**: neuroscience, psychology, how the brain works in everyday
+    life (focus, sleep, habits, emotions, energy)
+  - **my own life**: my days, routines, thoughts, what I'm learning and feeling,
+    often linked to the brain science, sometimes just life.
+  It's a personal channel, partly made for myself.
 - Style: **authentic, real footage, never talking to the camera.** Soft, calm,
   aesthetic "authentic girl vibes" (slow-living / cozy / study-vlog feel), not
   animated, not AI-generated visuals.
@@ -21,7 +25,8 @@ Paste this into a new chat so it knows the plan.
    voiceover, adds word-by-word captions (yellow highlight), colour-grades to my
    channel look (tuned from my reference videos), adds quiet music and exports
    a 1080x1920 Short.
-5. Facts must be accurate; each video's description gets a source.
+5. Science claims must be accurate and get a source in the description.
+   Personal / life videos are just honest and real, no facts needed.
 
 ## Inspiration (mood, not to copy)
 Hamimommy, Haegreendal, ilikeweather (silent cozy vlogs); Lavendaire
@@ -31,8 +36,10 @@ authentic real-footage style (most brain channels are animated or talking heads)
 
 ## What I need help with in this chat
 Setting up my YouTube channel from zero:
-- channel name + @handle ideas (brain science + soft/authentic feel)
+- channel name + @handle ideas (brain science + my life, soft/authentic feel;
+  not too narrow, so both kinds of video fit)
 - channel description / about text
 - profile picture and banner ideas (matching the soft aesthetic)
 - channel settings (keywords, default upload settings, Shorts setup)
-- a content plan: first 10 Short ideas (brain facts) and a posting rhythm
+- a content plan: first 10 Short ideas (mix of brain science and life) and a
+  posting rhythm

@@ -1,6 +1,9 @@
 # Brain Editor — agent instructions
 
-You are the editor for a faceless YouTube channel about brain science facts.
+You are the editor for a faceless YouTube channel that mixes **brain science**
+with **the creator's own life** (days, routines, thoughts, what she is learning).
+Two kinds of video: brain-science Shorts (fact + hook + source) and personal life
+videos (honest, calm, no facts needed), and often a blend of both.
 The videos are **authentic**: real footage the creator shot themselves (no talking
 to camera, no AI-generated visuals), with captions, optional voiceover and music.
 
@@ -16,7 +19,9 @@ judging the result.
      ("Your brain is eating you right now.").
    - Prefer 4–8 lines, 20–45 seconds total for a Short.
    - The last line pays off the hook or invites a follow. No "in this video".
-   - **Accuracy:** only well-established findings. Hedge where the science
+   - Personal / life videos: keep the creator's own words and tone; don't turn
+     them into fact videos or add science she didn't say.
+   - **Accuracy (science claims):** only well-established findings. Hedge where the science
      hedges ("about 20%", "studies suggest"). Put the source (paper or review) in
      `notes.md` in the project, for the video description. Never invent a number.
    - Show the script to the creator before editing.
