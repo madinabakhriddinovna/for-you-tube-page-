@@ -6,6 +6,7 @@ Commands:
   new <name>              create projects/<name>/ with a project.yaml template
   scan <name>             probe clips and make thumbnail strips (thumbs/)
   tts <name>              placeholder robot voiceover from the script (testing only)
+  lines <name>            write the script lines from the voiceover (no script needed)
   time <name>             compute line/word timings (from voiceover if present)
   render <name> [--draft] build the video into projects/<name>/out/
   frames <video>          make a still-frame sheet of a finished video for review
@@ -206,16 +207,55 @@ def estimate_timing(cfg):
     return lines, t + 0.4
 
 
-def voice_timing(cfg, vo, model_name):
+def transcribe(vo, model_name):
     from faster_whisper import WhisperModel
+    import numpy as np  # decode with ffmpeg: 16 kHz mono float, what whisper expects
     print(f"transcribing {vo.name} with whisper '{model_name}' ...")
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
-    import numpy as np  # decode with ffmpeg: 16 kHz mono float, what whisper expects
     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(vo), "-f", "s16le", "-ac", "1",
                           "-ar", "16000", "-"], capture_output=True, check=True).stdout
     audio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
     segs, _ = model.transcribe(audio, word_timestamps=True, vad_filter=False)
-    heard = [w for s in segs for w in (s.words or [])]
+    return [w for s in segs for w in (s.words or [])]
+
+
+def cmd_lines(a):
+    """Fill project.yaml 'lines' from what the voiceover actually says."""
+    p, cfg = load(a.name)
+    vo = find_audio(p, cfg, "voiceover")
+    if not vo:
+        sys.exit(f"no voiceover.* in {p/'audio'}")
+    words = [w.word.strip() for w in transcribe(vo, cfg["whisper_model"]) if w.word.strip()]
+    merged = []
+    for w in words:  # glue stray "%", "," etc. onto the previous word
+        if merged and re.fullmatch(r"[%.,!?;:'’]+", w):
+            merged[-1] += w
+        else:
+            merged.append(w)
+    words = merged
+    lines, cur = [], []
+    for w in words:  # break at sentence ends, or commas once a line is long enough
+        cur.append(w)
+        if re.search(r"[.!?]$", w) or (len(cur) >= 6 and w.endswith(",")) or len(cur) >= 11:
+            lines.append(" ".join(cur)); cur = []
+    if cur:
+        lines.append(" ".join(cur))
+    old = {l["text"]: l.get("shots") for l in cfg.get("lines") or []}
+    text = (p / "project.yaml").read_text()
+    head = text.split("\nlines:")[0].rstrip() + "\n"
+    body = yaml.safe_dump({"lines": [{"text": t, "shots": old.get(t) or []} for t in lines]},
+                          sort_keys=False, allow_unicode=True, width=1000)
+    tail = ""
+    if "\ngrade:" in text:  # keep a project grade block if there is one
+        tail = "\ngrade:" + text.split("\ngrade:", 1)[1].split("\nlines:")[0]
+    (p / "project.yaml").write_text(head + "\n" + body + tail)
+    for i, t in enumerate(lines, 1):
+        print(f"{i:2d}. {t}")
+    print(f"\n{len(lines)} lines written to project.yaml")
+
+
+def voice_timing(cfg, vo, model_name):
+    heard = transcribe(vo, model_name)
     total = probe(vo)["duration"]
     script = [(i, w) for i, l in enumerate(cfg["lines"]) for w in l["text"].split()]
     sw = [norm(w) for _, w in script]
@@ -574,7 +614,7 @@ def cmd_frames(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("new", "scan", "tts", "time"):
+    for name in ("new", "scan", "tts", "time", "lines"):
         s = sub.add_parser(name)
         s.add_argument("name")
     r = sub.add_parser("render")
@@ -586,7 +626,7 @@ def main():
     c = sub.add_parser("compare", help="reference look vs your graded clips")
     c.add_argument("name")
     a = ap.parse_args()
-    {"new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
+    {"lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
      "render": cmd_render, "frames": cmd_frames, "compare": cmd_compare}[a.cmd](a)
 
 

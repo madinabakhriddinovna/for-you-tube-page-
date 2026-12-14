@@ -33,8 +33,10 @@ judging the result.
    ```
    A line's time is split evenly across its shots. `speed: 0.5` slows a shot down.
    Lines with no shots get an automatic clip.
-4. **Voiceover (optional).** If the creator records one, save it as
-   `audio/voiceover.<ext>`. `python3 editor.py time <slug>` aligns the script to it;
+4. **Voiceover (optional).** The creator makes AI voiceovers from their own posts
+   (or records one). Save it as `audio/voiceover.<ext>`. If there is no written
+   script, `python3 editor.py lines <slug>` writes the lines from the audio itself;
+   then fix spelling/numbers in the yaml (keep the words the same as spoken). `python3 editor.py time <slug>` aligns the script to it;
    check that "matched X/Y words" is close to Y. The script in yaml must be what
    was actually said. If they ad-libbed, update the lines.
    Music goes in `audio/music.<ext>` (ducked under the voice automatically).
