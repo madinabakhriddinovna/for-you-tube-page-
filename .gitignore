@@ -6,3 +6,7 @@ projects/*/out/
 projects/*/build/
 projects/_test/
 __pycache__/
+sample-test-render.mp4
+references/*
+!references/.gitkeep
+looks/*.cube

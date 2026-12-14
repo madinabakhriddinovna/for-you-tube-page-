@@ -1,0 +1,14 @@
+# Channel-wide look, applied to every video (a project.yaml 'grade:' block overrides it).
+# Tuned by comparing against the videos in references/  (python3 editor.py compare <name>)
+grade:
+  # lut: my-look.cube      # a .cube LUT in looks/, if you have one
+  # warmth: 5600           # colour temperature in K: lower = warmer, higher = cooler
+  # contrast: 1.0          # 1 = unchanged
+  # saturation: 1.0        # 1 = unchanged, 0.8 = more muted
+  # brightness: 0.0        # -0.1 .. 0.1
+  # gamma: 1.0
+  # shadows: "0 0 0"       # r g b tint for shadows, e.g. "0 0 0.05" = teal-ish shadows
+  # highlights: "0 0 0"
+  # fade: 0                # lifted blacks (film look), 0 .. 0.1
+  # vignette: false
+  # grain: 0               # film grain, 0 .. 20

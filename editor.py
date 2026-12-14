@@ -9,6 +9,7 @@ Commands:
   time <name>             compute line/word timings (from voiceover if present)
   render <name> [--draft] build the video into projects/<name>/out/
   frames <video>          make a still-frame sheet of a finished video for review
+  compare <name>          reference videos (references/) vs your graded clips
 """
 import argparse, difflib, json, random, re, shutil, subprocess, sys
 from pathlib import Path
@@ -86,7 +87,39 @@ def load(name):
     cfg.setdefault("pace_wps", 2.6)
     cfg.setdefault("whisper_model", "small")
     cfg.setdefault("uppercase", False)
+    style = ROOT / "style.yaml"
+    base = (yaml.safe_load(style.read_text()) or {}).get("grade", {}) if style.exists() else {}
+    cfg["grade"] = {**(base or {}), **(cfg.get("grade") or {})}
     return p, cfg
+
+
+def grade_filter(cfg, p=None):
+    """Colour grade as an ffmpeg filter chain (empty string = no grade)."""
+    g = cfg.get("grade") or {}
+    f = []
+    if g.get("lut"):
+        lut = next((c for c in [Path(g["lut"]), ROOT / "looks" / g["lut"], (p or ROOT) / g["lut"]]
+                    if c.exists()), None)
+        if not lut:
+            sys.exit(f"LUT not found: {g['lut']} (put .cube files in looks/)")
+        f.append(f"lut3d=file='{lut.as_posix()}'")
+    if g.get("warmth"):  # kelvin, e.g. 5000 = warmer, 8000 = cooler
+        f.append(f"colortemperature=temperature={g['warmth']}")
+    eq = {k: g[k] for k in ("contrast", "brightness", "saturation", "gamma") if k in g}
+    if eq:
+        f.append("eq=" + ":".join(f"{k}={v}" for k, v in eq.items()))
+    if g.get("shadows") or g.get("highlights"):  # tint, e.g. shadows: "0 0 0.05" (r g b)
+        sr, sg, sb = (float(x) for x in str(g.get("shadows", "0 0 0")).split())
+        hr, hg, hb = (float(x) for x in str(g.get("highlights", "0 0 0")).split())
+        f.append(f"colorbalance=rs={sr}:gs={sg}:bs={sb}:rh={hr}:gh={hg}:bh={hb}")
+    if g.get("fade"):  # lifted blacks, 0-0.15
+        lo = float(g["fade"])
+        f.append(f"curves=all='0/{lo} 1/1'")
+    if g.get("vignette"):
+        f.append("vignette=PI/5")
+    if g.get("grain"):  # 0-20
+        f.append(f"noise=alls={int(g['grain'])}:allf=t")
+    return ",".join(f)
 
 
 def find_audio(p, cfg, key):
@@ -388,8 +421,9 @@ def cmd_render(a):
         frames_done = end_frame
         dur = nframes / FPS
         sp = sh["speed"]
+        gf = grade_filter(cfg, p)
         vf = (f"setpts=PTS/{sp},scale={W}:{H}:force_original_aspect_ratio=increase,"
-              f"crop={W}:{H},fps={FPS},setsar=1,format=yuv420p,"
+              f"crop={W}:{H},{gf + ',' if gf else ''}fps={FPS},setsar=1,format=yuv420p,"
               f"tpad=stop_mode=clone:stop_duration={dur:.3f}")
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{sh['start']:.3f}", "-i", str(sh["clip"]),
              "-vf", vf, "-frames:v", str(nframes), "-an", "-c:v", "libx264", *preset,
@@ -448,6 +482,81 @@ def cmd_render(a):
     print(f"\nrendered {out}  ({total:.1f}s, {W}x{H})")
 
 
+def frame_stats(img):
+    """brightness, saturation and colour cast of an image (0-255 scale)."""
+    from PIL import Image, ImageStat
+    im = Image.open(img).convert("RGB")
+    r, g, b = ImageStat.Stat(im).mean
+    hsv = ImageStat.Stat(im.convert("HSV")).mean
+    hist = im.convert("L").histogram()
+    n = sum(hist)
+    def pct(q):
+        acc = 0
+        for v, c in enumerate(hist):
+            acc += c
+            if acc >= n * q:
+                return v
+        return 255
+    return {"bright": 0.299 * r + 0.587 * g + 0.114 * b, "sat": hsv[1],
+            "warm": r - b, "green": g - (r + b) / 2,
+            "contrast": pct(.95) - pct(.05)}
+
+
+def grab(src, t, out, vf_extra=""):
+    vf = "scale=360:640:force_original_aspect_ratio=increase,crop=360:640"
+    if vf_extra:
+        vf += "," + vf_extra
+    run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.2f}", "-i", str(src), "-vf", vf,
+         "-frames:v", "1", "-q:v", "3", str(out)])
+
+
+def cmd_compare(a):
+    from PIL import Image, ImageDraw
+    p, cfg = load(a.name)
+    tmp = p / "build" / "compare"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    refs = sorted(f for f in (ROOT / "references").glob("*")
+                  if f.suffix.lower() in VIDEO_EXT | {".jpg", ".jpeg", ".png", ".webp"})
+    if not refs:
+        sys.exit(f"no reference videos/images in {ROOT/'references'}")
+    ref_imgs, own_imgs = [], []
+    for r in refs:
+        if r.suffix.lower() in VIDEO_EXT:
+            d = probe(r)["duration"]
+            for k, frac in enumerate((0.2, 0.5, 0.8)):
+                o = tmp / f"ref_{r.stem}_{k}.jpg"; grab(r, d * frac, o); ref_imgs.append(o)
+        else:
+            o = tmp / f"ref_{r.stem}.jpg"; grab(r, 0, o); ref_imgs.append(o)
+    gf = grade_filter(cfg, p)
+    for c in clips_in(p):
+        d = probe(c)["duration"]
+        o = tmp / f"own_{c.stem}.jpg"; grab(c, d / 2, o, gf); own_imgs.append(o)
+        o2 = tmp / f"raw_{c.stem}.jpg"; grab(c, d / 2, o2)
+    def avg(imgs):
+        st = [frame_stats(i) for i in imgs]
+        return {k: sum(s[k] for s in st) / len(st) for k in st[0]}
+    ra, oa = avg(ref_imgs), avg(own_imgs)
+    raw = avg(sorted(tmp.glob("raw_*.jpg")))
+    print(f"{'':12s}{'reference':>10s}{'yours raw':>11s}{'yours graded':>14s}")
+    for k, label in [("bright", "brightness"), ("contrast", "contrast"), ("sat", "saturation"),
+                     ("warm", "warmth(r-b)"), ("green", "green tint")]:
+        print(f"{label:12s}{ra[k]:10.1f}{raw[k]:11.1f}{oa[k]:14.1f}")
+    # sheet: references on top, your graded clips below
+    cols = max(len(ref_imgs), len(own_imgs))
+    tw, th = 180, 320
+    sheet = Image.new("RGB", (cols * tw, 2 * th + 60), "black")
+    dr = ImageDraw.Draw(sheet)
+    dr.text((6, 4), "REFERENCE", fill="white")
+    dr.text((6, th + 34), "YOUR CLIPS (graded)", fill="white")
+    for row, imgs in ((0, ref_imgs), (1, own_imgs)):
+        for i, im in enumerate(imgs):
+            sheet.paste(Image.open(im).resize((tw, th)), (i * tw, 26 + row * (th + 30)))
+    out = p / "build" / "compare.jpg"
+    sheet.save(out, quality=88)
+    print(f"\n{out}")
+
+
 def cmd_frames(a):
     v = Path(a.video)
     dur = probe(v)["duration"]
@@ -474,9 +583,11 @@ def main():
     f = sub.add_parser("frames")
     f.add_argument("video")
     f.add_argument("-n", type=int, default=8)
+    c = sub.add_parser("compare", help="reference look vs your graded clips")
+    c.add_argument("name")
     a = ap.parse_args()
     {"new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
-     "render": cmd_render, "frames": cmd_frames}[a.cmd](a)
+     "render": cmd_render, "frames": cmd_frames, "compare": cmd_compare}[a.cmd](a)
 
 
 if __name__ == "__main__":

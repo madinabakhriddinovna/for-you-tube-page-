@@ -38,13 +38,30 @@ judging the result.
    check that "matched X/Y words" is close to Y. The script in yaml must be what
    was actually said. If they ad-libbed, update the lines.
    Music goes in `audio/music.<ext>` (ducked under the voice automatically).
-5. **Draft.** `python3 editor.py render <slug> --draft`, then
+5. **Colour grade.** The channel look lives in `style.yaml` (`grade:`), tuned once
+   against the creator's reference videos in `references/` (for colour and style
+   only; never use their footage in a video). `python3 editor.py compare <slug>`
+   prints brightness / contrast / saturation / warmth / green tint for the references,
+   the raw clips and the graded clips, and writes `build/compare.jpg`
+   (references on top, graded clips below). **Look at the sheet**, adjust the grade,
+   re-run until the graded numbers and the look are close to the references.
+   A project's own `grade:` block overrides the channel look for that video (e.g. one
+   clip shot in very different light). A `.cube` LUT in `looks/` can be used as `lut:`.
+6. **Draft.** `python3 editor.py render <slug> --draft`, then
    `python3 editor.py frames projects/<slug>/out/<slug>-draft.mp4` and **look at
    the frame sheet**. Check: captions readable and not over a face or bright area,
    no black frames, shots match what is being said.
-6. **Final.** `python3 editor.py render <slug>` and give the creator the file.
-7. **Learn.** Every piece of feedback the creator gives that should apply to
+7. **Final.** `python3 editor.py render <slug>` and give the creator the file.
+8. **Learn.** Every piece of feedback the creator gives that should apply to
    future videos goes into "Creator preferences" below, in their words.
+
+## Studying the reference videos
+
+When new references arrive, besides the colour numbers, watch them with
+`python3 editor.py frames references/<file> -n 12` and write down in
+"Creator preferences": average shot length, how cuts are timed, caption
+font/size/position/colour, whether there is grain/vignette/letterbox, music mood.
+Then change the house style and `style.yaml` to match.
 
 ## House style (defaults until the creator says otherwise)
 
