@@ -1,17 +1,23 @@
-# Channel-wide look, applied to every video (a project.yaml 'grade:' block overrides it).
-# Tuned from the reference reels in references/ (Dec 2026):
-#   dark & moody (avg brightness ~39/255, 78% of the frame in shadow), muted colour,
-#   deep green/teal shadows, warm amber highlights from practical lamps,
-#   soft contrast, deep blacks, old-world cinematic feel.
-# Starting point: re-check with `python3 editor.py compare <name>` on real clips.
+# Channel colour look. Every clip is graded toward the reference videos in references/
+# (5 reels, Dec 2026): dark & moody old-world interiors, deep green/teal walls and
+# shadows, warm amber lamp light, warm skin and rich reds against the teal, deep
+# blacks, soft contrast.
+#
+# match: true  -> each clip gets its own colour-matched LUT (color-grade skill).
+#                 Best for real footage shot in different light. (default)
+# match: false -> use the fixed settings below for every clip instead.
 grade:
-  warmth: 5000            # warm overall (tungsten lamps, warm skin and reds)
-  saturation: 0.9         # a little muted, but warm colours (reds, amber) stay rich
+  match: true
+  match_strength: 0.8     # 0 = untouched, 1 = full match to the references
+  vignette: true
+  grain: 4                # subtle film texture, 0..20
+
+  # fixed grade (only used when match: false)
+  warmth: 5600
+  saturation: 0.85
   contrast: 1.06
   brightness: -0.04
-  gamma: 0.9              # darker mid-tones, moody
+  gamma: 0.9
   shadows: "-0.04 0.02 0.03"     # green/teal shadows
-  highlights: "0.06 0.02 -0.04"  # warm amber highlights
-  fade: 0.015             # barely lifted blacks (stay deep)
-  vignette: true
-  grain: 4                # subtle film texture
+  highlights: "0.05 0.02 -0.03"  # warm amber highlights
+  fade: 0.015

@@ -45,15 +45,11 @@ judging the result.
    check that "matched X/Y words" is close to Y. The script in yaml must be what
    was actually said. If they ad-libbed, update the lines.
    Music goes in `audio/music.<ext>` (ducked under the voice automatically).
-5. **Colour grade.** The channel look lives in `style.yaml` (`grade:`), tuned once
-   against the creator's reference videos in `references/` (for colour and style
-   only; never use their footage in a video). `python3 editor.py compare <slug>`
-   prints brightness / contrast / saturation / warmth / green tint for the references,
-   the raw clips and the graded clips, and writes `build/compare.jpg`
-   (references on top, graded clips below). **Look at the sheet**, adjust the grade,
-   re-run until the graded numbers and the look are close to the references.
-   A project's own `grade:` block overrides the channel look for that video (e.g. one
-   clip shot in very different light). A `.cube` LUT in `looks/` can be used as `lut:`.
+5. **Colour grade.** Use the `color-grade` skill (`.claude/skills/color-grade/`).
+   By default every clip is auto colour-matched to `references/` during render
+   (`style.yaml` → `grade: match: true`). Run `python3 editor.py compare <slug>`
+   and **look at `build/compare.jpg`** before rendering; lower `match_strength`
+   if a clip looks forced.
 6. **Draft.** `python3 editor.py render <slug> --draft`, then
    `python3 editor.py frames projects/<slug>/out/<slug>-draft.mp4` and **look at
    the frame sheet**. Check: captions readable and not over a face or bright area,

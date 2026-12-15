@@ -95,6 +95,27 @@ def load(name):
     return p, cfg
 
 
+def clip_grade(clip, cfg, p):
+    """Per-clip grade. grade.match (channel default) = auto colour-match this clip to
+    references/ with a LUT (color-grade skill), then vignette/grain from the grade."""
+    g = cfg.get("grade") or {}
+    if not g.get("match"):
+        return grade_filter(cfg, p)
+    sys.path.insert(0, str(ROOT / ".claude/skills/color-grade/scripts"))
+    import grade as cg
+    luts = p / "build" / "luts"
+    luts.mkdir(parents=True, exist_ok=True)
+    strength = float(g.get("match_strength", 0.8))
+    cube = luts / f"{clip.stem}_{int(strength * 100)}.cube"
+    if not cube.exists() or cube.stat().st_mtime < clip.stat().st_mtime:
+        print(f"  matching colour of {clip.name} to references ...")
+        cg.write_cube(cg.build_lut(cg.stats(cg.frames(clip, 10)), cg.ref_stats(ROOT / "references"),
+                                   strength), cube)
+    rest = {k: v for k, v in g.items() if k in ("vignette", "grain")}
+    extra = grade_filter({"grade": rest}, p)
+    return f"lut3d=file='{cube.as_posix()}':interp=tetrahedral" + ("," + extra if extra else "")
+
+
 def grade_filter(cfg, p=None):
     """Colour grade as an ffmpeg filter chain (empty string = no grade)."""
     g = cfg.get("grade") or {}
@@ -467,7 +488,7 @@ def cmd_render(a):
         frames_done = end_frame
         dur = nframes / FPS
         sp = sh["speed"]
-        gf = grade_filter(cfg, p)
+        gf = clip_grade(sh["clip"], cfg, p)
         vf = (f"setpts=PTS/{sp},scale={W}:{H}:force_original_aspect_ratio=increase,"
               f"crop={W}:{H},{gf + ',' if gf else ''}fps={FPS},setsar=1,format=yuv420p,"
               f"tpad=stop_mode=clone:stop_duration={dur:.3f}")
@@ -563,7 +584,8 @@ def cmd_compare(a):
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     refs = sorted(f for f in (ROOT / "references").glob("*")
-                  if f.suffix.lower() in VIDEO_EXT | {".jpg", ".jpeg", ".png", ".webp"})
+                  if f.suffix.lower() in VIDEO_EXT | {".jpg", ".jpeg", ".png", ".webp"}
+                  and not f.stem.endswith(("-frames", "_sheet")))
     if not refs:
         sys.exit(f"no reference videos/images in {ROOT/'references'}")
     ref_imgs, own_imgs = [], []
@@ -574,10 +596,9 @@ def cmd_compare(a):
                 o = tmp / f"ref_{r.stem}_{k}.jpg"; grab(r, d * frac, o); ref_imgs.append(o)
         else:
             o = tmp / f"ref_{r.stem}.jpg"; grab(r, 0, o); ref_imgs.append(o)
-    gf = grade_filter(cfg, p)
     for c in clips_in(p):
         d = probe(c)["duration"]
-        o = tmp / f"own_{c.stem}.jpg"; grab(c, d / 2, o, gf); own_imgs.append(o)
+        o = tmp / f"own_{c.stem}.jpg"; grab(c, d / 2, o, clip_grade(c, cfg, p)); own_imgs.append(o)
         o2 = tmp / f"raw_{c.stem}.jpg"; grab(c, d / 2, o2)
     def avg(imgs):
         st = [frame_stats(i) for i in imgs]
@@ -608,6 +629,9 @@ def cmd_frames(a):
     dur = probe(v)["duration"]
     n = a.n
     out = v.with_name(v.stem + "-frames.jpg")
+    if v.resolve().parent == (ROOT / "references").resolve():  # keep references/ clean
+        (ROOT / "build").mkdir(exist_ok=True)
+        out = ROOT / "build" / (v.stem + "-frames.jpg")
     times = [dur * (i + 0.5) / n for i in range(n)]
     sel = "+".join(f"lt(prev_t\\,{t:.3f})*gte(t\\,{t:.3f})" for t in times)
     cols = min(n, 4)

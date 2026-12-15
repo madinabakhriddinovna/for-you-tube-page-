@@ -11,3 +11,4 @@ references/*
 !references/.gitkeep
 looks/*.cube
 brain-editor-backup.zip
+build/
