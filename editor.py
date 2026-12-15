@@ -5,6 +5,7 @@ into a finished YouTube Short or long-form video.
 Commands:
   new <name>              create projects/<name>/ with a project.yaml template
   scan <name>             probe clips and make thumbnail strips (thumbs/)
+  cleanvoice <name> <file> clean your own phone recording into the voiceover
   voice <name>            AI voiceover from the script (free Kokoro voice, per chapter)
   tts <name>              placeholder robot voiceover from the script (testing only)
   import <name> <file>    create a project from the script chat's VIDEO block
@@ -357,6 +358,42 @@ def cmd_voice(a):
     if tim.exists():
         tim.unlink()
     print(f"voice {voice} at speed {speed}. Next: python3 editor.py time {a.name}")
+
+
+def cmd_cleanvoice(a):
+    """Clean a phone-recorded voiceover: rumble cut, noise reduction, softer 's',
+    gentle compression, warm tone, YouTube loudness, long pauses shortened.
+    Writes audio/voiceover.wav (original kept as audio/raw_<name>)."""
+    p, cfg = load(a.name)
+    src = Path(a.file)
+    if not src.exists():
+        sys.exit(f"not found: {src}")
+    raw = p / "audio" / f"raw_{src.name}"
+    if src.resolve() != raw.resolve():
+        shutil.copy2(src, raw)
+    max_pause = float(a.max_pause)
+    chain = ",".join([
+        "highpass=f=80",                                  # rumble, handling noise
+        "afftdn=nr=12:nf=-45:tn=1",                       # steady background noise
+        "deesser=i=0.4",                                  # softer harsh 's'
+        "equalizer=f=200:t=q:w=1:g=1.5",                  # a little warmth
+        "equalizer=f=3500:t=q:w=1.5:g=-1.5",              # less harshness
+        "acompressor=threshold=-20dB:ratio=2.5:attack=15:release=200:makeup=2",
+        f"silenceremove=stop_periods=-1:stop_duration={max_pause}:stop_threshold=-45dB:"
+        f"stop_silence={max_pause}",                      # long pauses -> max_pause
+        "loudnorm=I=-16:TP=-1.5:LRA=9",
+        "aresample=48000",
+    ])
+    for old in list((p / "audio").glob("voiceover.*")) + list((p / "audio").glob("voiceover_*.*")):
+        old.rename(old.with_name("old_" + old.name))
+    out = p / "audio" / "voiceover.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", chain, "-ac", "1", str(out)])
+    before, after = probe(raw)["duration"], probe(out)["duration"]
+    tim = p / "build" / "timing.json"
+    if tim.exists():
+        tim.unlink()
+    print(f"cleaned voiceover: {out}  ({before:.1f}s -> {after:.1f}s, pauses capped at {max_pause}s)")
+    print(f"next: python3 editor.py time {a.name}")
 
 
 def cmd_tts(a):
@@ -961,6 +998,10 @@ def main():
     for name in ("new", "scan", "tts", "time", "lines"):
         s = sub.add_parser(name)
         s.add_argument("name")
+    cv = sub.add_parser("cleanvoice", help="clean a phone-recorded voiceover")
+    cv.add_argument("name")
+    cv.add_argument("file")
+    cv.add_argument("--max-pause", default="1.2", help="longest pause kept, seconds")
     vo = sub.add_parser("voice", help="make the AI voiceover from the script (free Kokoro voice)")
     vo.add_argument("name")
     vo.add_argument("--voice")
@@ -977,7 +1018,7 @@ def main():
     c = sub.add_parser("compare", help="reference look vs your graded clips")
     c.add_argument("name")
     a = ap.parse_args()
-    {"voice": cmd_voice, "import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
+    {"cleanvoice": cmd_cleanvoice, "voice": cmd_voice, "import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
      "render": cmd_render, "frames": cmd_frames, "compare": cmd_compare}[a.cmd](a)
 
 

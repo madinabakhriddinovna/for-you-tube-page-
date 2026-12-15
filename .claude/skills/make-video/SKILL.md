@@ -21,6 +21,12 @@ check every result by looking at it. Always run from the repo root.
   then fix spelling/numbers without changing the spoken words.
 
 ## 2. Voiceover and music
+- **The creator's own voice is the preferred voiceover** (most authentic). They
+  record on the phone and send the file: `python3 editor.py cleanvoice <slug>
+  <file>` cleans it (noise, harsh "s", level, pauses capped at 1.2 s; original
+  kept as `audio/raw_*`). Then `time`. If they flubbed and re-said a sentence,
+  the matched-words count drops: listen to that spot, cut the bad take with
+  ffmpeg (`atrim`) and re-run `time`.
 - Either the creator sends a voiceover (ElevenLabs, their own voice…), or make it
   here for free: `python3 editor.py voice <slug>` (Kokoro, voice/speed from
   `style.yaml` → `voice`, `voice_speed`; one file per chapter; "20%" is read as

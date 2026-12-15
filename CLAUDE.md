@@ -92,6 +92,10 @@ Then change the house style and `style.yaml` to match.
 
 ## Creator preferences (learned)
 
+- 2026-12-15, **voice:** the creator will use **their own voice** for voiceovers.
+  The free AI voices felt too fast and not soft enough. The feeling they want:
+  calm, warm, soft, quiet, unhurried, conversational, like a friend talking.
+
 - 2026-12-15, **reference look** (4 reels in `references/`, a fashion brand's
   films, used for look only): dark, moody, old-world cinematic interiors; deep
   green/teal walls and shadows; warm amber practical lamps; warm skin and rich
