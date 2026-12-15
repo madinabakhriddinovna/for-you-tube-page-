@@ -21,6 +21,10 @@ check every result by looking at it. Always run from the repo root.
   then fix spelling/numbers without changing the spoken words.
 
 ## 2. Voiceover and music
+- Either the creator sends a voiceover (ElevenLabs, their own voice…), or make it
+  here for free: `python3 editor.py voice <slug>` (Kokoro, voice/speed from
+  `style.yaml` → `voice`, `voice_speed`; one file per chapter; "20%" is read as
+  "20 percent"). Listen-check is the creator's job: send them the files.
 - Voiceover → `projects/<slug>/audio/voiceover.<ext>`, or one file per chapter
   as `voiceover_01.<ext>`, `voiceover_02.<ext>`… (joined in order with a short
   pause); music (optional,

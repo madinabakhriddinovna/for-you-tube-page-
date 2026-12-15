@@ -5,6 +5,7 @@ into a finished YouTube Short or long-form video.
 Commands:
   new <name>              create projects/<name>/ with a project.yaml template
   scan <name>             probe clips and make thumbnail strips (thumbs/)
+  voice <name>            AI voiceover from the script (free Kokoro voice, per chapter)
   tts <name>              placeholder robot voiceover from the script (testing only)
   import <name> <file>    create a project from the script chat's VIDEO block
   lines <name>            write the script lines from the voiceover (no script needed)
@@ -310,6 +311,52 @@ def cmd_scan(a):
     (p / "build").mkdir(exist_ok=True)
     (p / "build" / "clips.json").write_text(json.dumps(report, indent=2))
     print(f"\nthumbnail strips in {thumbs}")
+
+
+VOICE_DIR = ROOT / "voices"
+VOICE_FILES = {
+    "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+    "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+}
+
+
+def cmd_voice(a):
+    """AI voiceover from the script with the free Kokoro voice model, one file per chapter."""
+    p, cfg = load(a.name)
+    voice = a.voice or cfg.get("voice", "af_heart")
+    speed = float(a.speed or cfg.get("voice_speed", 0.88))
+    VOICE_DIR.mkdir(exist_ok=True)
+    for fn, url in VOICE_FILES.items():
+        if not (VOICE_DIR / fn).exists():
+            print(f"downloading voice model {fn} ...")
+            run(["curl", "-sSfL", "-o", str(VOICE_DIR / fn), url])
+    from kokoro_onnx import Kokoro
+    import soundfile as sf
+    import numpy as np
+    k = Kokoro(str(VOICE_DIR / "kokoro-v1.0.onnx"), str(VOICE_DIR / "voices-v1.0.bin"))
+    lang = "en-gb" if voice.startswith("b") else "en-us"
+    groups, cur = [], []
+    for l in cfg["lines"]:  # one audio file per chapter
+        if l.get("chapter") and cur:
+            groups.append(cur); cur = []
+        cur.append(l["text"])
+    groups.append(cur)
+    audio_dir = p / "audio"
+    for old in list(audio_dir.glob("voiceover.*")) + list(audio_dir.glob("voiceover_*.*")):
+        old.rename(old.with_name("old_" + old.name))  # keep, but out of the way
+    for gi, lines in enumerate(groups, 1):
+        parts = []
+        for t in lines:  # sentence by sentence, with a calm pause after each
+            sp = re.sub(r"(\d+(?:\.\d+)?)%", r"\1 percent", t)  # read "20%" as "20 percent"
+            wav, sr = k.create(sp, voice=voice, speed=speed, lang=lang)
+            parts += [wav, np.zeros(int(sr * float(cfg.get("voice_pause", 0.45))), dtype=wav.dtype)]
+        out = audio_dir / f"voiceover_{gi:02d}.wav"
+        sf.write(out, np.concatenate(parts), sr)
+        print(f"  {out.name}: {len(lines)} lines, {sum(len(x) for x in parts) / sr:.1f}s")
+    tim = p / "build" / "timing.json"
+    if tim.exists():
+        tim.unlink()
+    print(f"voice {voice} at speed {speed}. Next: python3 editor.py time {a.name}")
 
 
 def cmd_tts(a):
@@ -914,6 +961,10 @@ def main():
     for name in ("new", "scan", "tts", "time", "lines"):
         s = sub.add_parser(name)
         s.add_argument("name")
+    vo = sub.add_parser("voice", help="make the AI voiceover from the script (free Kokoro voice)")
+    vo.add_argument("name")
+    vo.add_argument("--voice")
+    vo.add_argument("--speed", type=float)
     im = sub.add_parser("import", help="create a project from the script chat's VIDEO block")
     im.add_argument("name")
     im.add_argument("file")
@@ -926,7 +977,7 @@ def main():
     c = sub.add_parser("compare", help="reference look vs your graded clips")
     c.add_argument("name")
     a = ap.parse_args()
-    {"import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
+    {"voice": cmd_voice, "import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
      "render": cmd_render, "frames": cmd_frames, "compare": cmd_compare}[a.cmd](a)
 
 

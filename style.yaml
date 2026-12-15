@@ -35,3 +35,7 @@ video:
   fade_in: 0.5              # from black at the start
   fade_out: 1.2             # to black at the end
   music_volume: 0.14        # quiet under the voice
+  # AI voiceover (editor.py voice <name>): free Kokoro voice, made from the script
+  voice: af_heart           # af_heart | af_bella | af_nicole | bf_emma | bf_isabella | ...
+  voice_speed: 0.88         # <1 = slower, calmer
+  voice_pause: 0.45         # seconds of silence after each sentence

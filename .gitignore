@@ -16,3 +16,5 @@ build/
 library/clips/
 library/thumbs/
 projects/_*/
+voices/*.onnx
+voices/*.bin
