@@ -12,3 +12,6 @@ references/*
 looks/*.cube
 brain-editor-backup.zip
 build/
+# footage library: clips stay local, descriptions (library.yaml) are kept
+library/clips/
+library/thumbs/

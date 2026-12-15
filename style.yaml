@@ -21,3 +21,17 @@ grade:
   shadows: "-0.04 0.02 0.03"     # green/teal shadows
   highlights: "0.05 0.02 -0.03"  # warm amber highlights
   fade: 0.015
+
+# Channel vibe: calm, dreamy, old-world, unhurried (from the reference reels:
+# slow single takes, almost no text). A project.yaml can override any of these.
+video:
+  caption_style: serif      # minimal | serif | serif-italic | whisper | bold
+  caption_position: low     # low | middle | high
+  caption_size: 1.0
+  caption_case: auto        # auto (the style decides) | normal | lower | upper
+  transition: dissolve      # cut | dissolve (soft cross-fades)
+  dissolve_seconds: 0.6
+  speed: 0.9                # gentle slow motion on every shot (1 = real time)
+  fade_in: 0.5              # from black at the start
+  fade_out: 1.2             # to black at the end
+  music_volume: 0.14        # quiet under the voice

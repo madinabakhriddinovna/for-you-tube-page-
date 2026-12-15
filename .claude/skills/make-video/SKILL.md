@@ -1,0 +1,69 @@
+---
+name: make-video
+description: Make a finished YouTube Short from the creator's script, AI voiceover and own footage, in the channel style. Use when the creator says to make/edit/render a video, sends a voiceover for a video, asks for a draft or changes to a draft ("cut faster", "captions bigger", "use another shot"). Runs the whole pipeline with editor.py and the other skills.
+---
+
+# Make a video
+
+Pipeline: **script → voiceover → shots → colour → draft → feedback → final**.
+`editor.py` does the mechanical work; you make the creative decisions and
+check every result by looking at it. Always run from the repo root.
+
+## 1. Project and script
+- New video: `python3 editor.py new <slug>` (short, lowercase, e.g. `brain-energy`).
+- Script lines come from the **write-script** skill. If the creator only sent a
+  voiceover, `python3 editor.py lines <slug>` writes the lines from the audio;
+  then fix spelling/numbers without changing the spoken words.
+
+## 2. Voiceover and music
+- Voiceover → `projects/<slug>/audio/voiceover.<ext>`; music (optional,
+  royalty-free) → `audio/music.<ext>`. Music is ducked under the voice.
+- `python3 editor.py time <slug>`: check "matched X/Y words" ≈ Y. A low match
+  means the yaml lines differ from what was said: fix the lines.
+
+## 3. Shot plan
+- Footage comes from the **footage-library** skill (`library.py find …`) and/or
+  the project's own `clips/`.
+- For each line choose 1–2 shots in `project.yaml` (`clip`, optional `start`
+  = a best moment, optional `speed: 0.5` for slow motion). The line's time is
+  split evenly across its shots.
+- Channel pacing is slow: 3–6 s per shot; don't cut faster than the voice.
+  Match the words literally when possible, otherwise the mood. Don't repeat a
+  clip back to back. No talking-to-camera shots.
+- If footage is missing for a line, tell the creator exactly what to film.
+
+## 4. Colour
+- The **color-grade** skill: every clip is auto-matched to `references/` during
+  render (`style.yaml`). `python3 editor.py compare <slug>`, then look at
+  `projects/<slug>/build/compare.jpg`; lower `match_strength` if a clip looks
+  forced.
+
+## 4b. Captions and vibe
+- Pick a vibe for the video with the **mood-vibe** skill (`vibe:` in
+  project.yaml; default `old-world`) and say which one in one line.
+- The caption look comes with the vibe; adjust with the **captions** skill
+  (preview sheet before changing a style).
+
+## 5. Draft → check → final
+- `python3 editor.py render <slug> --draft` →
+  `python3 editor.py frames projects/<slug>/out/<slug>-draft.mp4 -n 8` and
+  **look at the sheet**: captions readable and not over a face or a bright
+  spot, no black/frozen frames, shots fit the words, colour consistent from
+  shot to shot.
+- Send the draft to the creator (SendUserFile). Apply feedback, re-render.
+- Final: `python3 editor.py render <slug>` → `projects/<slug>/out/<slug>.mp4`,
+  send it, then run **publish-pack**.
+
+## 6. Learn
+- Feedback that should apply to future videos goes into `CLAUDE.md` →
+  "Creator preferences" (dated, in the creator's words) and, if it's a
+  setting, into `style.yaml` or the project template.
+- Add the slug to `used_in` for each library clip used. Commit and push
+  (`git push`) yaml/notes/rules: media never goes to git.
+
+## Settings reference (`project.yaml`)
+`format: short|long` · `captions: words|lines|off` ·
+`vibe` · `caption_style` · `caption_position` · `caption_size` · `caption_case` ·
+`transition` · `speed` · `fade_in` · `fade_out` · `music_volume` ·
+`pace_wps` (reading speed without voiceover) · `whisper_model` ·
+`grade:` block to override the channel look for this video.

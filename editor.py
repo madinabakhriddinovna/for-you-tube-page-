@@ -30,11 +30,22 @@ format: short          # short = 1080x1920 vertical, long = 1920x1080
 voiceover: auto        # auto = first audio file named voiceover.* in audio/, or none
 music: auto            # auto = first audio file named music.* in audio/, or none
 music_volume: 0.15     # music level under a voiceover (0-1)
-captions: words        # words = 2-3 word pop captions, lines = whole line, off
-caption_style: minimal # minimal = small cream text, fades (channel default); bold = big yellow pop
+captions: words        # words = phrase by phrase (word-pop for 'bold'), lines = whole line, off
+# caption look: channel default in style.yaml; uncomment to change it for this video
+# caption_style: serif   # minimal | serif | serif-italic | whisper | bold (captions skill)
+# caption_position: low  # low | middle | high
+# caption_size: 1.0      # 1.2 = 20% bigger
+# caption_case: auto     # auto (style decides) | normal | lower | upper
 uppercase: false
 pace_wps: 2.6          # reading speed (words/sec) when there is no voiceover
 whisper_model: small   # speech-to-text model for timing the voiceover
+
+# vibe (see the mood-vibe skill); the channel defaults live in style.yaml
+# vibe: old-world        # old-world | quiet-diary | late-night | curious | punchy
+# transition: dissolve   # cut | dissolve
+# speed: 0.85            # <1 = gentle slow motion on every shot
+# fade_in: 0.6           # seconds from black at the start
+# fade_out: 1.0          # seconds to black at the end
 
 # One entry per spoken/caption line. 'shots' are clips from clips/;
 # leave shots empty and the editor will auto-assign clips.
@@ -83,15 +94,22 @@ def project_dir(name):
 def load(name):
     p = project_dir(name)
     cfg = yaml.safe_load((p / "project.yaml").read_text())
+    if cfg.get("vibe"):
+        if cfg["vibe"] not in VIBES:
+            sys.exit(f"unknown vibe '{cfg['vibe']}'. choose: {', '.join(VIBES)}")
+        for k, v in VIBES[cfg["vibe"]].items():
+            cfg.setdefault(k, v)
+    style = ROOT / "style.yaml"
+    sty = (yaml.safe_load(style.read_text()) or {}) if style.exists() else {}
+    for k, v in (sty.get("video") or {}).items():  # channel vibe defaults
+        cfg.setdefault(k, v)
     cfg.setdefault("format", "short")
     cfg.setdefault("captions", "words")
     cfg.setdefault("music_volume", 0.15)
     cfg.setdefault("pace_wps", 2.6)
     cfg.setdefault("whisper_model", "small")
     cfg.setdefault("uppercase", False)
-    style = ROOT / "style.yaml"
-    base = (yaml.safe_load(style.read_text()) or {}).get("grade", {}) if style.exists() else {}
-    cfg["grade"] = {**(base or {}), **(cfg.get("grade") or {})}
+    cfg["grade"] = {**(sty.get("grade") or {}), **(cfg.get("grade") or {})}
     return p, cfg
 
 
@@ -349,6 +367,30 @@ def get_timing(p, cfg):
 
 
 # ---------------------------------------------------------------- captions
+def phrase_split(words, max_chars=40):
+    """Split a line into as few, evenly sized phrases as fit max_chars, preferring
+    to break after punctuation ("Your brain is only 2%" / "of your body weight.")."""
+    import math
+    text_len = len(" ".join(w["w"] for w in words))
+    n = max(1, math.ceil(text_len / max_chars))
+    if n == 1:
+        return [words]
+    out, start = [], 0
+    for k in range(1, n):
+        ideal = text_len * k / n
+        best, best_score, pos = None, 1e9, 0
+        for i in range(start, len(words) - 1):
+            pos += len(words[i]["w"]) + 1
+            score = abs(pos - ideal) - (16 if re.search(r"[,;:.!?]$", words[i]["w"]) else 0)
+            if score < best_score:
+                best, best_score = i, score
+        out.append(words[start:best + 1])
+        start = best + 1
+        pos = 0
+    out.append(words[start:])
+    return [c for c in out if c]
+
+
 def ass_time(t):
     t = max(t, 0)
     h, m = int(t // 3600), int(t % 3600 // 60)
@@ -370,11 +412,54 @@ def chunk_words(words, max_words=3, max_chars=18):
     return chunks
 
 
+# Caption looks. Colours are ASS &HAABBGGRR. size is for a 1920-tall Short.
+CAPTION_STYLES = {
+    # small clean cream sans, phrase by phrase, soft fade (channel default)
+    "minimal":      dict(font="Inter SemiBold", size=76, colour="&H00DCEBF2", shadow=3, spacing=4,
+                         back="&HA0000000", fade=180),
+    # elegant old-world serif, warm cream: suits the moody reference look
+    "serif":        dict(font="Cormorant Garamond Medium", size=108, colour="&H00C8DBEA", shadow=2,
+                         spacing=1, back="&H90000000", fade=260),
+    "serif-italic": dict(font="Cormorant Garamond Medium Italic", size=112, colour="&H00C8DBEA",
+                         shadow=2, spacing=1, back="&H90000000", fade=260, italic=1),
+    # diary / inner-voice: small, lowercase, airy, slightly see-through
+    "whisper":      dict(font="Inter Light", size=62, colour="&H30E6EEF5", shadow=2, spacing=8,
+                         back="&HB0000000", fade=300, case="lower"),
+    # big punchy word-by-word pop with yellow highlight (fast/viral feel)
+    "bold":         dict(font="Inter ExtraBold", size=124, colour="&H00FFFFFF", outline=7, shadow=2,
+                         spacing=0, back="&H80000000", fade=0, words=True),
+}
+POSITIONS = {"low": 520, "middle": 860, "high": 1250}   # distance from the bottom (Short)
+
+# Named vibes: one word in project.yaml (vibe: quiet-diary) sets these defaults.
+VIBES = {
+    "old-world":     dict(caption_style="serif", transition="dissolve", dissolve_seconds=0.6,
+                          speed=0.9, fade_in=0.5, fade_out=1.2, music_volume=0.14),
+    "quiet-diary":   dict(caption_style="whisper", transition="dissolve", dissolve_seconds=0.8,
+                          speed=0.85, fade_in=0.8, fade_out=1.5, music_volume=0.12),
+    "late-night":    dict(caption_style="serif-italic", caption_position="middle",
+                          transition="dissolve", dissolve_seconds=1.0, speed=0.8, fade_in=1.0,
+                          fade_out=2.0, music_volume=0.12),
+    "curious":       dict(caption_style="minimal", transition="dissolve", dissolve_seconds=0.3,
+                          speed=1.0, fade_in=0.3, fade_out=0.8, music_volume=0.16),
+    "punchy":        dict(caption_style="bold", transition="cut", speed=1.0, fade_in=0,
+                          fade_out=0.4, music_volume=0.18),
+}
+
+
 def write_ass(path, timing, cfg, W, H):
+    name = cfg.get("caption_style", "minimal")
+    if name not in CAPTION_STYLES:
+        sys.exit(f"unknown caption_style '{name}'. choose: {', '.join(CAPTION_STYLES)}")
+    st = CAPTION_STYLES[name]
     short = cfg["format"] == "short"
-    minimal = cfg.get("caption_style", "minimal") == "minimal"
-    size = (76 if minimal else 124) if short else (48 if minimal else 76)
-    margin_v = (520 if minimal else 600) if short else 100
+    k = (1.0 if short else 0.62) * float(cfg.get("caption_size", 1.0))
+    size = round(st["size"] * k)
+    margin_v = POSITIONS.get(cfg.get("caption_position", "low"), 520) if short else 100
+    case = cfg.get("caption_case", "auto")
+    if case in (None, "auto"):  # the style's own case (whisper = lowercase)
+        case = "upper" if cfg.get("uppercase") else st.get("case", "normal")
+    word_mode = st.get("words") and cfg["captions"] == "words"
     hdr = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -384,38 +469,40 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{"Inter SemiBold" if minimal else "Inter ExtraBold"},{size},{"&H00DCEBF2" if minimal else "&H00FFFFFF"},&H00FFFFFF,&H00000000,{"&HA0000000" if minimal else "&H80000000"},0,0,0,0,100,100,{4 if minimal else 0},0,1,{0 if minimal else 7},{3 if minimal else 2},2,90,90,{margin_v},1
+Style: Cap,{st["font"]},{size},{st["colour"]},&H00FFFFFF,&H00000000,{st["back"]},0,{st.get("italic", 0)},0,0,100,100,{st["spacing"]},0,1,{st.get("outline", 0)},{st["shadow"]},2,90,90,{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     hl = "{\\c&H3DD9FF&}"  # warm yellow highlight (BGR)
-    if minimal:  # quiet captions: whole phrase in cream, no word highlight, soft fade
-        cfg = {**cfg, "captions": "lines" if cfg["captions"] != "off" else "off"}
     esc = lambda s: s.replace("{", "(").replace("}", ")").replace("\\", "/")
-    up = (lambda s: s.upper()) if cfg["uppercase"] else (lambda s: s)
+    cs = {"upper": str.upper, "lower": str.lower}.get(case, lambda s: s)
+    fade = "{\\fad(%d,%d)}" % (st["fade"], st["fade"]) if st["fade"] else ""
     ev = []
     for li, line in enumerate(timing["lines"]):
         nxt = timing["lines"][li + 1]["start"] if li + 1 < len(timing["lines"]) else timing["total"]
         line_end = min(line["end"] + 0.35, nxt)
-        if cfg["captions"] == "lines":
-            txt = esc(up(" ".join(w["w"] for w in line["words"])))
-            if minimal:
-                txt = "{\\fad(180,180)}" + txt
-            ev.append((line["start"], line_end, txt))
+        if cfg["captions"] == "lines" and not word_mode:  # whole line at once
+            ev.append((line["start"], line_end, fade + esc(cs(" ".join(w["w"] for w in line["words"])))))
+            continue
+        if not word_mode:  # phrase by phrase (a few words), soft fades
+            chunks = phrase_split(line["words"])
+            for ci, ch in enumerate(chunks):
+                e = chunks[ci + 1][0]["s"] if ci + 1 < len(chunks) else line_end
+                ev.append((ch[0]["s"], e, fade + esc(cs(" ".join(w["w"] for w in ch)))))
             continue
         chunks = chunk_words(line["words"])
         for ci, ch in enumerate(chunks):
             ch_end = chunks[ci + 1][0]["s"] if ci + 1 < len(chunks) else line_end
             for wi, w in enumerate(ch):
-                s = w["s"] if wi else ch[0]["s"]
+                s0 = w["s"] if wi else ch[0]["s"]
                 e = ch[wi + 1]["s"] if wi + 1 < len(ch) else ch_end
-                parts = [(hl + esc(up(x["w"])) + "{\\c&HFFFFFF&}") if k == wi else esc(up(x["w"]))
-                         for k, x in enumerate(ch)]
+                parts = [(hl + esc(cs(x["w"])) + "{\\c&HFFFFFF&}") if j == wi else esc(cs(x["w"]))
+                         for j, x in enumerate(ch)]
                 pop = "{\\fscx92\\fscy92\\t(0,80,\\fscx100\\fscy100)}" if wi == 0 else ""
-                ev.append((s, e, pop + " ".join(parts)))
-    body = "".join(f"Dialogue: 0,{ass_time(s)},{ass_time(e)},Cap,,0,0,0,,{t}\n"
-                   for s, e, t in ev if e > s)
+                ev.append((s0, e, pop + " ".join(parts)))
+    body = "".join(f"Dialogue: 0,{ass_time(s0)},{ass_time(e)},Cap,,0,0,0,,{t}\n"
+                   for s0, e, t in ev if e > s0)
     path.write_text(hdr + body)
 
 
@@ -453,6 +540,8 @@ def plan_shots(p, cfg, timing):
             if isinstance(sh, str):
                 sh = {"clip": sh}
             c = p / "clips" / sh["clip"]
+            if not c.exists():  # fall back to the shared footage library
+                c = ROOT / "library" / "clips" / sh["clip"]
             if not c.exists():
                 sys.exit(f"line {li+1}: clip not found: {sh['clip']}")
             dur = (seg_e - seg_s) / n
@@ -462,7 +551,7 @@ def plan_shots(p, cfg, timing):
                 start = max(0.0, (cdur - dur) / 2)
             prev = c.name
             shots.append({"clip": c, "start": float(start), "dur": dur,
-                          "speed": float(sh.get("speed", 1.0)), "line": li})
+                          "speed": float(sh.get("speed", cfg.get("speed", 1.0))), "line": li})
     return shots
 
 
@@ -480,37 +569,63 @@ def cmd_render(a):
     preset = ["-preset", "ultrafast", "-crf", "28"] if a.draft else ["-preset", "medium", "-crf", "18"]
 
     # 1. cut + reframe every shot to the same size/fps
-    frames_done = 0
+    # transition: cut (hard cuts) | dissolve (soft cross-fades, dreamy)
+    dissolve = cfg.get("transition", "cut") == "dissolve" and len(shots) > 1
+    xd = float(cfg.get("dissolve_seconds", 0.6))
+    xf = round(xd * FPS) if dissolve else 0  # extra frames each shot carries into the next
+    frames_done, seg_frames = 0, []
     for i, sh in enumerate(shots):
         # snap to whole frames so the cuts stay in sync with the voiceover
         end_frame = round(sum(s["dur"] for s in shots[: i + 1]) * FPS)
         nframes = max(1, end_frame - frames_done)
         frames_done = end_frame
-        dur = nframes / FPS
+        tail = xf if i < len(shots) - 1 else 0
+        seg_frames.append(nframes)
+        dur = (nframes + tail) / FPS
         sp = sh["speed"]
         gf = clip_grade(sh["clip"], cfg, p)
         vf = (f"setpts=PTS/{sp},scale={W}:{H}:force_original_aspect_ratio=increase,"
               f"crop={W}:{H},{gf + ',' if gf else ''}fps={FPS},setsar=1,format=yuv420p,"
               f"tpad=stop_mode=clone:stop_duration={dur:.3f}")
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{sh['start']:.3f}", "-i", str(sh["clip"]),
-             "-vf", vf, "-frames:v", str(nframes), "-an", "-c:v", "libx264", *preset,
+             "-vf", vf, "-frames:v", str(nframes + tail), "-an", "-c:v", "libx264", *preset,
              str(seg_dir / f"{i:03d}.mp4")])
         print(f"  shot {i+1}/{len(shots)}  line {sh['line']+1}  {sh['clip'].name} "
-              f"@{sh['start']:.1f}s  {dur:.2f}s")
-    lst = seg_dir / "list.txt"
-    lst.write_text("".join(f"file '{f.name}'\n" for f in sorted(seg_dir.glob("*.mp4"))))
+              f"@{sh['start']:.1f}s  {nframes / FPS:.2f}s")
+    segs = sorted(seg_dir.glob("*.mp4"))
     raw = build / "picture.mp4"
-    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-         "-c", "copy", str(raw)])
+    total = frames_done / FPS
+    fin, fout = float(cfg.get("fade_in", 0)), float(cfg.get("fade_out", 0))
+    ends = []
+    if fin:
+        ends.append(f"fade=t=in:st=0:d={fin}")
+    if fout:
+        ends.append(f"fade=t=out:st={max(0, total - fout):.3f}:d={fout}")
+    if dissolve:
+        ins = [x for f_ in segs for x in ("-i", str(f_))]
+        chain, prev, off = [], "[0:v]", 0
+        for i in range(1, len(segs)):
+            off += seg_frames[i - 1] / FPS
+            lab = f"[x{i}]"
+            chain.append(f"{prev}[{i}:v]xfade=transition=fade:duration={xd}:offset={off:.3f}{lab}")
+            prev = lab
+        chain.append(f"{prev}{','.join(ends) or 'null'},format=yuv420p[v]")
+        run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", ";".join(chain), "-map", "[v]",
+             "-frames:v", str(frames_done), "-c:v", "libx264", *preset, str(raw)])
+    else:
+        lst = seg_dir / "list.txt"
+        lst.write_text("".join(f"file '{f_.name}'\n" for f_ in segs))
+        run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+             *(["-vf", ",".join(ends), "-c:v", "libx264", *preset] if ends else ["-c", "copy"]),
+             str(raw)])
 
     # 2. captions + audio
-    total = frames_done / FPS
     inputs = ["-i", str(raw)]
     vchain = "[0:v]"
     if cfg["captions"] != "off":
         ass = build / "captions.ass"
         write_ass(ass, timing, cfg, *FORMATS[cfg["format"]])  # libass scales to output
-        vchain += f"ass={ass.as_posix()}"
+        vchain += f"ass=filename={ass.as_posix()}:fontsdir={(ROOT / 'fonts').as_posix()}"
     else:
         vchain += "null"
     vchain += "[v]"

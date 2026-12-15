@@ -11,6 +11,13 @@ to camera, no AI-generated visuals), with captions, optional voiceover and music
 **You** make the creative decisions: script, which shot goes with which line, and
 judging the result.
 
+## Skills (in `.claude/skills/`)
+
+`make-video` runs the whole pipeline and uses the others: `write-script`
+(post → voiceover script), `footage-library` (catalogue the creator's clips),
+`color-grade` (match the reference look), `captions` (text style),
+`mood-vibe` (pacing, transitions, music). Follow the skill for each step.
+
 ## Workflow for a new video
 
 1. **Fact + script.** `python3 editor.py new <slug>`. Write the script into
@@ -74,9 +81,10 @@ Then change the house style and `style.yaml` to match.
 - Match literally when you can (line about sleep → someone sleeping); when you
   can't, match the mood (calm, busy, close-up texture).
 - Don't reuse a clip twice in a row; avoid using the same moment twice.
-- Captions: **minimal** (`caption_style: minimal`, the default): small cream
-  text, a phrase at a time, soft fade. The big yellow word-pop style
-  (`caption_style: bold`) only if the creator asks for it.
+- Captions: the **captions** skill. Channel default `serif` (elegant cream serif,
+  phrase by phrase, soft fade); `whisper` for personal/diary videos.
+- Vibe: the **mood-vibe** skill. Channel default `old-world`: gentle slow motion,
+  soft dissolves, fades from/to black, quiet slow music.
 - Music quiet under voice; no music louder than the voice.
 
 ## Creator preferences (learned)
