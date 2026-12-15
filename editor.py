@@ -374,6 +374,8 @@ TONES = {
     "warm":       dict(x=1.3, pace=1.0, db=0, pause=1.0),   # smiling, friendly
     "curious":    dict(x=1.5, pace=1.1, db=1, pause=1.0),   # a question, a little lift
     "expressive": dict(x=1.8, pace=1.2, db=2, pause=1.0),   # more feeling, use rarely
+    "story":      dict(x=1.43, pace=1.27, db=0, pause=1.1), # storyteller: warmer, a lift (hook, science)
+    "diary":      dict(x=0.71, pace=0.67, db=-1, pause=1.8),# diary: slow, quiet, long pauses (personal, closing)
 }
 
 
@@ -420,7 +422,12 @@ def voice_mine(a, p, cfg):
     for gi, lines in enumerate(groups, 1):
         parts = []
         for l in lines:
-            tone = TONES.get(str(l.get("tone", "calm")).lower())
+            if l.get("chapter"):
+                ch_tone = (cfg.get("chapter_tones") or {}).get(l["chapter"])
+            elif l is lines[0]:
+                ch_tone = None
+            name = l.get("tone") or ch_tone or cfg.get("default_tone", "calm")
+            tone = TONES.get(str(name).lower())
             if tone is None:
                 sys.exit(f"unknown tone '{l.get('tone')}' (use: {', '.join(TONES)})")
             w = m.generate(speakable(l["text"]), exaggeration=base_x * tone["x"],
