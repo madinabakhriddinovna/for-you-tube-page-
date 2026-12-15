@@ -357,12 +357,24 @@ def cmd_myvoice(a):
     print("next: python3 editor.py voice <project> --mine")
 
 
-def chapter_groups(cfg):
+# how a line is said in the cloned voice (`tone:` on a line); x = expressiveness,
+# pace < 1 = slower and more deliberate, db = louder/quieter, pause = pause after it
+TONES = {
+    "calm":       dict(x=1.0, pace=1.0, db=0, pause=1.0),   # default: soft, even
+    "quiet":      dict(x=0.7, pace=0.8, db=-5, pause=1.3),  # almost to herself
+    "slow":       dict(x=0.9, pace=0.6, db=-1, pause=1.6),  # let it land
+    "warm":       dict(x=1.3, pace=1.0, db=0, pause=1.0),   # smiling, friendly
+    "curious":    dict(x=1.5, pace=1.1, db=1, pause=1.0),   # a question, a little lift
+    "expressive": dict(x=1.8, pace=1.2, db=2, pause=1.0),   # more feeling, use rarely
+}
+
+
+def chapter_groups(cfg, full=False):
     groups, cur = [], []
     for l in cfg["lines"]:  # one audio file per chapter
         if l.get("chapter") and cur:
             groups.append(cur); cur = []
-        cur.append(l["text"])
+        cur.append(l if full else l["text"])
     groups.append(cur)
     return groups
 
@@ -394,14 +406,20 @@ def voice_mine(a, p, cfg):
     pause = float(cfg.get("voice_pause", 0.45))
     clear_old_voice(p)
     audio_dir = p / "audio"
-    groups = chapter_groups(cfg)
+    groups = chapter_groups(cfg, full=True)
+    base_x, base_pace = float(cfg.get("clone_expression", 0.35)), float(cfg.get("clone_pace", 0.3))
     total = sum(len(g) for g in groups); done = 0; t0 = time.time()
     for gi, lines in enumerate(groups, 1):
         parts = []
-        for t in lines:
-            w = m.generate(speakable(t), cfg_weight=float(cfg.get("clone_pace", 0.3)),
-                           temperature=0.7)
-            parts += [w.squeeze(0).numpy(), np.zeros(int(m.sr * pause), dtype=np.float32)]
+        for l in lines:
+            tone = TONES.get(str(l.get("tone", "calm")).lower())
+            if tone is None:
+                sys.exit(f"unknown tone '{l.get('tone')}' (use: {', '.join(TONES)})")
+            w = m.generate(speakable(l["text"]), exaggeration=base_x * tone["x"],
+                           cfg_weight=base_pace * tone["pace"], temperature=0.7)
+            w = w.squeeze(0).numpy() * 10 ** (tone["db"] / 20)
+            gap = float(l.get("pause", pause * tone["pause"]))
+            parts += [w.astype(np.float32), np.zeros(int(m.sr * gap), dtype=np.float32)]
             done += 1
             print(f"  line {done}/{total}  ({time.time() - t0:.0f}s)", flush=True)
         tmp = audio_dir / f"_raw_{gi:02d}.wav"
