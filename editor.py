@@ -15,7 +15,7 @@ Commands:
   frames <video>          make a still-frame sheet of a finished video for review
   compare <name>          reference videos (references/) vs your graded clips
 """
-import argparse, difflib, json, random, re, shutil, subprocess, sys
+import argparse, difflib, json, os, random, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 import yaml
@@ -321,9 +321,89 @@ VOICE_FILES = {
 }
 
 
+MY_VOICE = VOICE_DIR / "me" / "reference.wav"   # the creator's own voice sample: private, never in git
+SOFTEN = ("highpass=f=70,equalizer=f=220:t=q:w=1:g=2,equalizer=f=4000:t=q:w=1.5:g=-4,"
+          "lowpass=f=7500,loudnorm=I=-19:TP=-2:LRA=7,aresample=48000")  # the soft "second version" finish
+
+
+def cmd_myvoice(a):
+    """Store a clean sample of the creator's own voice for cloning (voices/me/, gitignored)."""
+    src = Path(a.file)
+    if not src.exists():
+        sys.exit(f"not found: {src}")
+    MY_VOICE.parent.mkdir(parents=True, exist_ok=True)
+    os.chmod(MY_VOICE.parent, 0o700)
+    trim = ["-ss", str(a.start)] if a.start else []
+    run(["ffmpeg", "-y", "-v", "error", *trim, "-i", str(src), "-t", str(a.seconds), "-af",
+         "highpass=f=80,afftdn=nr=12:nf=-45:tn=1,silenceremove=stop_periods=-1:stop_duration=0.6:"
+         "stop_threshold=-45dB:stop_silence=0.4,loudnorm=I=-18:TP=-2,aresample=24000",
+         "-ac", "1", str(MY_VOICE)])
+    print(f"your voice sample: {MY_VOICE} ({probe(MY_VOICE)['duration']:.1f}s). "
+          f"Stays on this machine, ignored by git.")
+    print("next: python3 editor.py voice <project> --mine")
+
+
+def chapter_groups(cfg):
+    groups, cur = [], []
+    for l in cfg["lines"]:  # one audio file per chapter
+        if l.get("chapter") and cur:
+            groups.append(cur); cur = []
+        cur.append(l["text"])
+    groups.append(cur)
+    return groups
+
+
+def speakable(t):
+    return re.sub(r"(\d+(?:\.\d+)?)%", r"\1 percent", t)  # read "20%" as "20 percent"
+
+
+def clear_old_voice(p):
+    for old in list((p / "audio").glob("voiceover.*")) + list((p / "audio").glob("voiceover_*.*")):
+        old.rename(old.with_name("old_" + old.name))  # keep, but out of the way
+    tim = p / "build" / "timing.json"
+    if tim.exists():
+        tim.unlink()
+
+
+def voice_mine(a, p, cfg):
+    """Voiceover in the creator's own cloned voice (Chatterbox, runs locally, MIT licence)."""
+    if not MY_VOICE.exists():
+        sys.exit("no voice sample yet: python3 editor.py myvoice <recording>")
+    import numpy as np
+    import soundfile as sf
+    import torch
+    from chatterbox.tts import ChatterboxTTS
+    torch.manual_seed(int(cfg.get("voice_seed", 7)))
+    print("loading the voice model (first time downloads ~3 GB) ...")
+    m = ChatterboxTTS.from_pretrained(device="cpu")
+    m.prepare_conditionals(str(MY_VOICE), exaggeration=float(cfg.get("clone_expression", 0.35)))
+    pause = float(cfg.get("voice_pause", 0.45))
+    clear_old_voice(p)
+    audio_dir = p / "audio"
+    groups = chapter_groups(cfg)
+    total = sum(len(g) for g in groups); done = 0; t0 = time.time()
+    for gi, lines in enumerate(groups, 1):
+        parts = []
+        for t in lines:
+            w = m.generate(speakable(t), cfg_weight=float(cfg.get("clone_pace", 0.3)),
+                           temperature=0.7)
+            parts += [w.squeeze(0).numpy(), np.zeros(int(m.sr * pause), dtype=np.float32)]
+            done += 1
+            print(f"  line {done}/{total}  ({time.time() - t0:.0f}s)", flush=True)
+        tmp = audio_dir / f"_raw_{gi:02d}.wav"
+        sf.write(tmp, np.concatenate(parts), m.sr)
+        out = audio_dir / f"voiceover_{gi:02d}.wav"
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-af", SOFTEN, "-ac", "1", str(out)])
+        tmp.unlink()
+        print(f"  {out.name}: {len(lines)} lines, {probe(out)['duration']:.1f}s")
+    print(f"your voice, {total} lines. Next: python3 editor.py time {a.name}")
+
+
 def cmd_voice(a):
     """AI voiceover from the script with the free Kokoro voice model, one file per chapter."""
     p, cfg = load(a.name)
+    if a.mine:
+        return voice_mine(a, p, cfg)
     voice = a.voice or cfg.get("voice", "af_heart")
     speed = float(a.speed or cfg.get("voice_speed", 0.88))
     VOICE_DIR.mkdir(exist_ok=True)
@@ -336,27 +416,17 @@ def cmd_voice(a):
     import numpy as np
     k = Kokoro(str(VOICE_DIR / "kokoro-v1.0.onnx"), str(VOICE_DIR / "voices-v1.0.bin"))
     lang = "en-gb" if voice.startswith("b") else "en-us"
-    groups, cur = [], []
-    for l in cfg["lines"]:  # one audio file per chapter
-        if l.get("chapter") and cur:
-            groups.append(cur); cur = []
-        cur.append(l["text"])
-    groups.append(cur)
+    groups = chapter_groups(cfg)
     audio_dir = p / "audio"
-    for old in list(audio_dir.glob("voiceover.*")) + list(audio_dir.glob("voiceover_*.*")):
-        old.rename(old.with_name("old_" + old.name))  # keep, but out of the way
+    clear_old_voice(p)
     for gi, lines in enumerate(groups, 1):
         parts = []
         for t in lines:  # sentence by sentence, with a calm pause after each
-            sp = re.sub(r"(\d+(?:\.\d+)?)%", r"\1 percent", t)  # read "20%" as "20 percent"
-            wav, sr = k.create(sp, voice=voice, speed=speed, lang=lang)
+            wav, sr = k.create(speakable(t), voice=voice, speed=speed, lang=lang)
             parts += [wav, np.zeros(int(sr * float(cfg.get("voice_pause", 0.45))), dtype=wav.dtype)]
         out = audio_dir / f"voiceover_{gi:02d}.wav"
         sf.write(out, np.concatenate(parts), sr)
         print(f"  {out.name}: {len(lines)} lines, {sum(len(x) for x in parts) / sr:.1f}s")
-    tim = p / "build" / "timing.json"
-    if tim.exists():
-        tim.unlink()
     print(f"voice {voice} at speed {speed}. Next: python3 editor.py time {a.name}")
 
 
@@ -1006,6 +1076,11 @@ def main():
     vo.add_argument("name")
     vo.add_argument("--voice")
     vo.add_argument("--speed", type=float)
+    vo.add_argument("--mine", action="store_true", help="use the creator's own cloned voice")
+    mv = sub.add_parser("myvoice", help="store a sample of your own voice for cloning (private)")
+    mv.add_argument("file")
+    mv.add_argument("--start", type=float, help="seconds into the recording to start from")
+    mv.add_argument("--seconds", type=float, default=25)
     im = sub.add_parser("import", help="create a project from the script chat's VIDEO block")
     im.add_argument("name")
     im.add_argument("file")
@@ -1018,7 +1093,7 @@ def main():
     c = sub.add_parser("compare", help="reference look vs your graded clips")
     c.add_argument("name")
     a = ap.parse_args()
-    {"cleanvoice": cmd_cleanvoice, "voice": cmd_voice, "import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
+    {"myvoice": cmd_myvoice, "cleanvoice": cmd_cleanvoice, "voice": cmd_voice, "import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
      "render": cmd_render, "frames": cmd_frames, "compare": cmd_compare}[a.cmd](a)
 
 

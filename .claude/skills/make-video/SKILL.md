@@ -27,6 +27,17 @@ check every result by looking at it. Always run from the repo root.
   kept as `audio/raw_*`). Then `time`. If they flubbed and re-said a sentence,
   the matched-words count drops: listen to that spot, cut the bad take with
   ffmpeg (`atrim`) and re-run `time`.
+- **Cloned own voice (the creator's choice for video 1):** the creator doesn't
+  record each script, so their voice is cloned locally with Chatterbox (MIT
+  licence, runs here, adds an inaudible watermark). Once: `python3 editor.py
+  myvoice <their sample>` (cleans it and keeps 25 s in `voices/me/`, which is
+  **gitignored and private: never commit, upload or share it**; `--start N` to
+  pick a clean part). Per video: `python3 editor.py voice <slug> --mine` (about
+  7x real time on CPU: a 3.5 min script takes ~25 min, so run it in the
+  background). Same soft finish as the Kokoro voice they liked. Knobs in
+  `project.yaml`/`style.yaml`: `clone_expression` (0.35, lower = flatter, calmer),
+  `clone_pace` (0.3, lower = slower), `voice_seed` (another take). Only ever
+  clone the creator's own voice, never anyone else's.
 - Either the creator sends a voiceover (ElevenLabs, their own voice…), or make it
   here for free: `python3 editor.py voice <slug>` (Kokoro, voice/speed from
   `style.yaml` → `voice`, `voice_speed`; one file per chapter; "20%" is read as

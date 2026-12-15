@@ -16,5 +16,5 @@ build/
 library/clips/
 library/thumbs/
 projects/_*/
-voices/*.onnx
-voices/*.bin
+# the creator's own voice sample and any voice models: private, never in git
+voices/

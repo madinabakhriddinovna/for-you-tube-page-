@@ -1,3 +1,4 @@
 faster-whisper
 pyyaml
 numpy
+# own-voice clone (optional, big): pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install chatterbox-tts

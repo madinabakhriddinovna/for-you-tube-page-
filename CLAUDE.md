@@ -95,6 +95,9 @@ Then change the house style and `style.yaml` to match.
 - 2026-12-15, **voice:** the creator will use **their own voice** for voiceovers.
   The free AI voices felt too fast and not soft enough. The feeling they want:
   calm, warm, soft, quiet, unhurried, conversational, like a friend talking.
+  They don't want to record every video: their voice is **cloned** locally
+  (`myvoice`, `voice --mine`). They don't want anyone else using their voice:
+  the sample in `voices/me/` never goes to git or any outside service.
 
 - 2026-12-15, **reference look** (4 reels in `references/`, a fashion brand's
   films, used for look only): dark, moody, old-world cinematic interiors; deep
