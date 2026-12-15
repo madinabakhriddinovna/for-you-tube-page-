@@ -1,0 +1,171 @@
+# Footage library: one entry per clip. Fill in what you SEE in the thumbnails.
+curtain-window-back.mov:
+  md5: b26cd71008ade3a1a7cc98dcbeb111d3
+  duration: 46.8
+  size: 1920x1080
+  orientation: horizontal
+  shows: she (back to camera, dark hijab, plaid shirt) pulls the heavy dark curtain closed by a gold-patterned wall and window at night; long empty stretch of just the curtain; then opens it again and looks
+    out at the lit building across
+  light: dark
+  mood: quiet, private, a little mysterious
+  best_moments: '0:12-0:24 just dark curtain, still (good for ''complete darkness''); 0:27-0:40 back view looking out of the window. Avoid 0:06-0:09: face visible'
+  tags:
+  - night
+  - window
+  - curtain
+  - darkness
+  - back
+  - silhouette
+  - alone
+  used_in: []
+handheld-blurry.mov:
+  md5: 7dc50730e4fb01f31fef02a14cebc815
+  duration: 11.6
+  size: 1920x1080
+  orientation: horizontal
+  shows: 'handheld camera being picked up / moved: blurry hand, plaid shirt, a fluffy sheep toy'
+  light: dark
+  mood: none, accidental
+  best_moments: none usable
+  tags:
+  - unusable
+  used_in: []
+window-silhouette-night.mov:
+  md5: 395f27521a67ec61d8883e98ecf0f7fa
+  duration: 42.2
+  size: 1920x1080
+  orientation: horizontal
+  shows: 'she walks to the window in the dark, stands in silhouette looking out at the warm-lit building opposite; second half: empty window with the warm lamp-lit building across, still'
+  light: dark
+  mood: calm, thoughtful, late night
+  best_moments: '0:21-0:41 empty window, warm lights across, very still (great opener / ''it sits in darkness''); 0:31-0:38 silhouette at the window. Avoid 0:10-0:15: face in profile'
+  tags:
+  - night
+  - window
+  - silhouette
+  - city lights
+  - calm
+  - thinking
+  - opener
+  used_in: []
+window-reading-silhouette.mov:
+  md5: 19578e9ba7fcd40ebed5601ca5ab6764
+  duration: 60.1
+  size: 1920x1080
+  orientation: horizontal
+  shows: she sits at the window in silhouette reading / looking at something, warm lamp-lit building across; mostly still
+  light: dark
+  mood: calm, focused, quiet
+  best_moments: '0:00-0:04 empty window; 0:10-0:33 silhouette reading, still. Avoid 0:05 and 0:50: face visible in the reflection/profile'
+  tags:
+  - night
+  - window
+  - reading
+  - silhouette
+  - study
+  - calm
+  - learning
+  used_in: []
+desk-laptop-wide.mov:
+  md5: 0c98e75f99f2f3d5a6fbd6613a3d4ce0
+  duration: 28.3
+  size: 1920x1080
+  orientation: horizontal
+  shows: 'wide shot of the desk by the window with fairy lights: she sits down at an open laptop, types, rests her head on her hand, stands up and leaves; laptop alone at the end'
+  light: dark
+  mood: late night, tired, ordinary
+  best_moments: 0:24-0:28 empty desk, laptop glowing (nice); 0:14-0:19 head on hand (tired). Her face is visible in most of 0:02-0:22
+  tags:
+  - night
+  - desk
+  - laptop
+  - study
+  - tired
+  - fairy lights
+  - routine
+  used_in: []
+laptop-typing-closeup.mov:
+  md5: 08d68cb652003e6e56e4d68fbea8c54b
+  duration: 161.9
+  size: 1920x1080
+  orientation: horizontal
+  shows: close-up over the shoulder of hands typing on a MacBook in a dark room, screen glowing
+  light: dark
+  mood: focused, quiet, late night
+  best_moments: '1:34 frame almost all keyboard; any 4-6 s piece works. The screen text (a document about you/your projects) is readable at the top in places: only use pieces where it is cropped or blurred'
+  tags:
+  - night
+  - laptop
+  - typing
+  - hands
+  - work
+  - study
+  - phone-screen-alternative
+  used_in: []
+edit-night-of-creating-graded-2.mp4:
+  md5: 30186556f5b99ce221b91a9325ed8bee
+  duration: 65.0
+  size: 1920x1080
+  orientation: horizontal
+  shows: same earlier edit as edit-night-of-creating.mp4, colour graded (darker version). Duplicate
+  light: dark
+  mood: late night
+  best_moments: use edit-night-of-creating.mp4 instead
+  tags:
+  - edit
+  - duplicate
+  used_in: []
+edit-night-of-creating-graded-1.mp4:
+  md5: 494a065f712a49dc8b557cbf573b40d2
+  duration: 65.0
+  size: 1920x1080
+  orientation: horizontal
+  shows: same earlier edit as edit-night-of-creating.mp4, colour graded (lighter version). Duplicate
+  light: dark
+  mood: late night
+  best_moments: use edit-night-of-creating.mp4 instead
+  tags:
+  - edit
+  - duplicate
+  used_in: []
+lamp-laptop-notebook-writing.mov:
+  md5: ea933c0a7fffc659ba89fa3ac44c1b15
+  duration: 69.2
+  size: 1920x1080
+  orientation: horizontal
+  shows: 'part 1 (0:00-0:20): closing / opening a laptop beside a glowing ''Sweet Dreams'' night lamp, toys and dried roses, window behind. Part 2 (0:22-1:09): top-down, hand writing in a notebook by a
+    warm lamp with dried roses, plaid sleeve. 60 fps (good for slow motion)'
+  light: warm-lamp
+  mood: cozy, soft, intimate
+  best_moments: 0:00-0:05 hand on closed laptop by the lamp; 0:11-0:15 lamp + toys, still; 0:23-0:40 writing by the lamp (best warm shot); 0:52-1:02 close writing, pen moving
+  tags:
+  - night
+  - lamp
+  - warm
+  - writing
+  - notebook
+  - hands
+  - journal
+  - laptop
+  - cozy
+  - roses
+  - slow-motion
+  used_in: []
+edit-night-of-creating.mp4:
+  md5: bf68a5e46fc65c72f425e38c2d184378
+  duration: 65.0
+  size: 1920x1080
+  orientation: horizontal
+  shows: 'an EARLIER EDIT (already cut, 65 s) of this same evening: curtain, window, desk, laptop, website screens (''Three networks to explore'', ''The logical brain goes quiet''), writing by the lamp,
+    end card ''Brain and Beyond / Every thought lights a path''. Ungraded version'
+  light: dark
+  mood: late night, creative
+  best_moments: '0:30-0:42 your website on the laptop screen (only source of this shot); 0:59-1:05 end card. Other shots: use the raw clips instead'
+  tags:
+  - edit
+  - website
+  - brain and beyond
+  - screen
+  - laptop
+  - end card
+  used_in: []
