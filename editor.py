@@ -223,6 +223,10 @@ HEADERS = {  # labels in the script chat's VIDEO block -> key
 CHAPTER_RE = re.compile(r"^\s*(?:#+|\*\*)?\s*chapter\s*(\d+)\s*[:.\-–—]\s*(.+?)\s*\**\s*$", re.I)
 
 
+STOP_RE = re.compile(r"^\W*(what i changed|two alternative|alternative opening|accuracy notes|"
+                     r"questions for you|notes for you|changes)\b", re.I)
+
+
 def parse_block(text):
     """Split the VIDEO block into sections {key: [lines]}."""
     sec, cur = {}, None
@@ -235,6 +239,12 @@ def parse_block(text):
             sec.setdefault(cur, [])
             if m.group(2).strip():
                 sec[cur].append(m.group(2).strip())
+            continue
+        if CHAPTER_RE.match(line) and "script" not in sec:
+            cur = "script"                      # a draft with no "Script:" header
+            sec.setdefault(cur, [])
+        elif STOP_RE.match(line):               # the script chat's notes, not the script
+            cur = None
             continue
         if cur and line:
             sec[cur].append(line)
@@ -269,6 +279,10 @@ def cmd_import(a):
     title = (sec.get("title") or [a.name])[0].strip("*").strip()
     head = TEMPLATE.format(title=title.replace('"', "'")).split("\nlines:")[0].rstrip() + "\n"
     vibe = (sec.get("vibe") or [""])[0].lower().strip(" *")
+    if not vibe:  # "Type: blend · Vibe: late night, curious" on one line
+        m = re.search(r"vibe\s*:\s*([^\n·|]+)", text, re.I)
+        vibe = m.group(1).lower() if m else ""
+    vibe = vibe.replace(" ", "-")
     vibe = next((v for v in VIBES if v in vibe), None)
     if vibe:
         head = head.replace("# vibe: old-world        #", f"vibe: {vibe}               #")
