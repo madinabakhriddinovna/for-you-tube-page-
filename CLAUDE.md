@@ -102,7 +102,13 @@ Then change the house style and `style.yaml` to match.
   exact copy of theirs ("I don't want someone to use that"): `voice_shift` in
   `style.yaml` is applied to the clone and to their own recordings.
   After hearing tests A (0), B (-1) and C (-2), they chose **A**: "1 one works"
-  (voice_shift 0, their voice as it is). They're not a native English speaker: if they read a script, fix
+  (voice_shift 0, their voice as it is).
+  **Tone: "Mix both tones."** Storyteller (`story`: warmer, a lift) for the hook
+  and science chapters; diary (`diary`: slow, quiet, long pauses) for personal
+  chapters ("Why I'm here", life parts) and the closing. Set per chapter in
+  `project.yaml` → `chapter_tones: {<chapter title>: story|diary}`; single lines
+  can override with `tone:` (quiet, slow, warm, curious for questions).
+  They're not a native English speaker: if they read a script, fix
   mispronounced lines by replacing them with the clone, not by asking them to re-read.
 
 - 2026-12-15, **reference look** (4 reels in `references/`, a fashion brand's

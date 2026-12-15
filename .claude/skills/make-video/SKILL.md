@@ -38,6 +38,12 @@ check every result by looking at it. Always run from the repo root.
   `project.yaml`/`style.yaml`: `clone_expression` (0.35, lower = flatter, calmer),
   `clone_pace` (0.3, lower = slower), `voice_seed` (another take). Only ever
   clone the creator's own voice, never anyone else's.
+- **Tones (the creator wants a mix):** in `project.yaml` set
+  `chapter_tones:` per chapter title, `story` for the hook/opening and science
+  chapters, `diary` for personal chapters and the closing. Then give single lines a
+  `tone:` where it helps: `curious` for questions, `slow` for the line that should
+  land ("It's your brain."), `quiet` for intimate lines. Don't overdo it: most
+  lines follow their chapter.
 - Either the creator sends a voiceover (ElevenLabs, their own voice…), or make it
   here for free: `python3 editor.py voice <slug>` (Kokoro, voice/speed from
   `style.yaml` → `voice`, `voice_speed`; one file per chapter; "20%" is read as
