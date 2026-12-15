@@ -1,6 +1,6 @@
 ---
 name: make-video
-description: Make a finished YouTube Short from the creator's script, AI voiceover and own footage, in the channel style. Use when the creator says to make/edit/render a video, sends a voiceover for a video, asks for a draft or changes to a draft ("cut faster", "captions bigger", "use another shot"). Runs the whole pipeline with editor.py and the other skills.
+description: Make a finished YouTube video (long-form 16:9 by default, or a Short) from the creator's script, AI voiceover and own footage, in the channel style. Use when the creator says to make/edit/render a video, sends a voiceover for a video, asks for a draft or changes to a draft ("cut faster", "captions bigger", "use another shot"). Runs the whole pipeline with editor.py and the other skills.
 ---
 
 # Make a video
@@ -16,12 +16,18 @@ check every result by looking at it. Always run from the repo root.
   then fix spelling/numbers without changing the spoken words.
 
 ## 2. Voiceover and music
-- Voiceover → `projects/<slug>/audio/voiceover.<ext>`; music (optional,
+- Voiceover → `projects/<slug>/audio/voiceover.<ext>`, or one file per chapter
+  as `voiceover_01.<ext>`, `voiceover_02.<ext>`… (joined in order with a short
+  pause); music (optional,
   royalty-free) → `audio/music.<ext>`. Music is ducked under the voice.
 - `python3 editor.py time <slug>`: check "matched X/Y words" ≈ Y. A low match
   means the yaml lines differ from what was said: fix the lines.
 
 ## 3. Shot plan
+- Long-form is the main format (`format: long`, 1920x1080). Vertical clips get
+  cropped hard in 16:9: prefer horizontal footage and tell the creator if a
+  key shot is vertical. A long video needs a lot of footage (~10–15 different
+  clips per chapter); reuse library clips with different `start` moments.
 - Footage comes from the **footage-library** skill (`library.py find …`) and/or
   the project's own `clips/`.
 - For each line choose 1–2 shots in `project.yaml` (`clip`, optional `start`

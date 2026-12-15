@@ -26,7 +26,7 @@ FPS = 30
 
 TEMPLATE = """\
 title: "{title}"
-format: short          # short = 1080x1920 vertical, long = 1920x1080
+format: long           # long = 1920x1080 YouTube video (main), short = 1080x1920 vertical
 voiceover: auto        # auto = first audio file named voiceover.* in audio/, or none
 music: auto            # auto = first audio file named music.* in audio/, or none
 music_volume: 0.15     # music level under a voiceover (0-1)
@@ -167,6 +167,19 @@ def find_audio(p, cfg, key):
     val = cfg.get(key, "auto")
     if not val or val == "none":
         return None
+    if val == "auto" and key == "voiceover":
+        parts = sorted(f for f in (p / "audio").glob("voiceover_*.*")
+                       if f.suffix.lower() in AUDIO_EXT)
+        if parts:  # one file per chapter: join them in name order, with a short pause
+            joined = p / "build" / "voiceover_joined.wav"
+            if not joined.exists() or joined.stat().st_mtime < max(x.stat().st_mtime for x in parts):
+                joined.parent.mkdir(exist_ok=True)
+                ins = [a for x in parts for a in ("-i", str(x))]
+                n = len(parts)
+                fc = "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=mono,apad=pad_dur=0.8[a{i}];"
+                             for i in range(n)) + "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[o]"
+                run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", "[o]", str(joined)])
+            return joined
     if val == "auto":
         for f in sorted((p / "audio").glob(f"{key}.*")):
             if f.suffix.lower() in AUDIO_EXT or f.suffix.lower() in VIDEO_EXT:

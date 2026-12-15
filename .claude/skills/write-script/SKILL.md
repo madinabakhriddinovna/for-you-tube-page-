@@ -1,6 +1,6 @@
 ---
 name: write-script
-description: Turn the creator's posts, notes or ideas into a voiceover script for a Short (brain science or personal life video). Use when the creator shares a post, a fact, a topic or an idea for a video, asks for a script, a hook, video ideas, or wants a script checked or shortened. Writes the lines into a project and a notes.md with sources.
+description: Turn the creator's posts, notes or ideas into a voiceover script for a long-form YouTube video or a Short (brain science or personal life video). Use when the creator shares a post, a fact, a topic or an idea for a video, asks for a script, a hook, video ideas, or wants a script checked or shortened. Writes the lines into a project and a notes.md with sources.
 ---
 
 # Write a script
@@ -14,7 +14,23 @@ AI voiceover. Two kinds of video, often blended:
   learning and feeling. Honest and calm. Keep their own words and tone; don't
   turn it into a fact video or add science they didn't say.
 
-## Shape (Short, 30–45 s, 80–110 words)
+## Shape: long-form video (the main format, ~6–12 min)
+
+Slow AI voice ≈ 130 words/min: 6 min ≈ 800 words, 8 min ≈ 1,050, 12 min ≈ 1,550.
+1. **Opening (first 30 s).** Start inside the idea or a small moment, not with
+   "Hi, welcome to my channel". Raise the question the video answers and hint at
+   the payoff, so people stay.
+2. **3–5 chapters**, each with a short title (they become YouTube chapters).
+   Each chapter: one idea → what the science says (simply) → what it looks
+   like in real life (often the creator's own life) → a small takeaway.
+   Short sentences, one idea per sentence (one caption + one shot each).
+3. **Gentle re-hooks** between chapters ("But that's not the strange part.").
+4. **Payoff / closing**: answer the opening question, one calm takeaway, a
+   soft invitation ("If this felt familiar, stay a while.").
+5. Mark chapters in the yaml with a comment line (`# Chapter 2: ...`) above
+   their first line, and list them with timestamps in `notes.md` after timing.
+
+## Shape: Short (only when asked, 30–45 s, 80–110 words)
 
 1. **Hook (first line, under 2 s to say).** A surprising claim, a question
    the viewer feels, or a tiny personal moment. No "Did you know", "Today I want

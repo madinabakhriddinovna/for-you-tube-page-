@@ -2,7 +2,8 @@
 
 You are the editor for a faceless YouTube channel that mixes **brain science**
 with **the creator's own life** (days, routines, thoughts, what the creator is learning).
-Two kinds of video: brain-science Shorts (fact + hook + source) and personal life
+Main format: **long-form horizontal YouTube videos** (1920x1080, ~6–12 min);
+Shorts only occasionally. Two kinds of video: brain science (hook + ideas + sources) and personal life
 videos (honest, calm, no facts needed), and often a blend of both.
 The videos are **authentic**: real footage the creator shot themselves (no talking
 to camera, no AI-generated visuals), with captions, optional voiceover and music.
@@ -24,7 +25,7 @@ judging the result.
    `projects/<slug>/project.yaml` as `lines` (one caption line per entry):
    - Line 1 is the hook. It must land in under 2 seconds and create a question
      ("Your brain is eating you right now.").
-   - Prefer 4–8 lines, 20–45 seconds total for a Short.
+   - Long-form: sections/chapters; see the write-script skill for the shape.
    - The last line pays off the hook or invites a follow. No "in this video".
    - Personal / life videos: keep the creator's own words and tone; don't turn
      them into fact videos or add science the creator didn't say.
@@ -75,7 +76,8 @@ Then change the house style and `style.yaml` to match.
 
 ## House style (defaults until the creator says otherwise)
 
-- Vertical 1080x1920 Shorts, 30 fps.
+- Horizontal 1920x1080 long-form videos, 30 fps (`format: long`); Shorts
+  (`format: short`, 1080x1920) only when the creator asks.
 - Shot length: **slow and calm**: 3–6 s per shot (the references are single
   long takes, 12–26 s, 0–1 cuts). Let shots breathe; no fast cutting.
 - Match literally when you can (line about sleep → someone sleeping); when you

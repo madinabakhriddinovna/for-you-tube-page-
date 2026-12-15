@@ -13,18 +13,18 @@ Paste this into a new chat so it knows the plan.
 - Style: **authentic, real footage, never talking to the camera.** Soft, calm,
   aesthetic "authentic girl vibes" (slow-living / cozy / study-vlog feel), not
   animated, not AI-generated visuals.
-- Format: **YouTube Shorts first** (vertical, 30–45 s). Long videos maybe later.
+- Format: **long-form YouTube videos** (horizontal, about 6–12 minutes). Shorts
+  maybe later, cut from the long videos.
 
 ## How each video is made
 1. I write posts. They're adapted into a short spoken script:
-   hook in the first 2 seconds → short one-idea sentences → payoff / soft
-   "follow for more brain facts". About 80–110 words.
+   strong opening → a few calm chapters → payoff. About 900–1,500 words.
 2. I turn the script into an **AI voiceover** (calm, warm, slightly slow voice).
 3. I film my **own footage**: short clips, 3–10 s each, no face-to-camera.
 4. My editing agent (Claude Code, repo `for-you-tube-page-`) cuts the clips to the
    voiceover, adds word-by-word captions (yellow highlight), colour-grades to my
    channel look (tuned from my reference videos), adds quiet music and exports
-   a 1080x1920 Short.
+   a 1920x1080 video.
 5. Science claims must be accurate and get a source in the description.
    Personal / life videos are just honest and real, no facts needed.
 
@@ -40,6 +40,6 @@ Setting up my YouTube channel from zero:
   not too narrow, so both kinds of video fit)
 - channel description / about text
 - profile picture and banner ideas (matching the soft aesthetic)
-- channel settings (keywords, default upload settings, Shorts setup)
-- a content plan: first 10 Short ideas (mix of brain science and life) and a
+- channel settings (keywords, default upload settings, chapters)
+- a content plan: first 10 video ideas (mix of brain science and life) and a
   posting rhythm
