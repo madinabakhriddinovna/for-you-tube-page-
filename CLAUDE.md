@@ -105,5 +105,8 @@ Then change the house style and `style.yaml` to match.
   reds/rust against the teal (soft teal-and-orange); deep blacks, soft
   contrast; slow handheld single takes; almost no on-screen text, just a
   small, clean uppercase word. Encoded in `style.yaml`.
+- 2026-12-15, **face:** "Reflections are fine." Their face may show in window/mirror
+  reflections; otherwise keep the channel faceless (back views, silhouettes,
+  hands). Never talking to camera.
 - When choosing shots, prefer warm-lit, darker, textured moments (lamps,
   windows at dusk, fabric, wood, plants) over bright flat daylight.
