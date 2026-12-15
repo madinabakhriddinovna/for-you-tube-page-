@@ -195,8 +195,21 @@ def find_audio(p, cfg, key):
     return f
 
 
-def clips_in(p):
-    return sorted(f for f in (p / "clips").iterdir() if f.suffix.lower() in VIDEO_EXT)
+def clips_in(p, library=True):
+    """The project's own clips; if it has none, the shared footage library
+    (only the clips the shot plan names, when it names any)."""
+    own = sorted(f for f in (p / "clips").iterdir() if f.suffix.lower() in VIDEO_EXT)
+    lib = ROOT / "library" / "clips"
+    if own or not library or not lib.exists():
+        return own
+    allc = sorted(f for f in lib.iterdir() if f.suffix.lower() in VIDEO_EXT)
+    try:
+        lines = yaml.safe_load((p / "project.yaml").read_text()).get("lines") or []
+    except Exception:
+        lines = []
+    named = {(sh if isinstance(sh, str) else sh.get("clip"))
+             for l in lines for sh in (l.get("shots") or [])}
+    return [c for c in allc if c.name in named] or allc
 
 
 def norm(w):
@@ -858,6 +871,9 @@ def plan_shots(p, cfg, timing):
     for li, l in enumerate(cfg["lines"]):
         seg_s = 0.0 if li == 0 else lines[li]["start"]
         seg_e = lines[li + 1]["start"] if li + 1 < len(lines) else timing["total"]
+        if l.get("hold") and shots:  # keep the previous shot running through this line
+            shots[-1]["dur"] += seg_e - seg_s
+            continue
         given = l.get("shots") or []
         if isinstance(given, (str, dict)):
             given = [given]

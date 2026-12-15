@@ -1,0 +1,203 @@
+title: The thing listening to you right now
+format: long
+voiceover: auto
+music: auto
+music_volume: 0.15
+captions: words
+uppercase: false
+pace_wps: 2.6
+whisper_model: small
+vibe: late-night
+lines:
+- chapter: Opening
+  text: Something is listening to you right now.
+  shots:
+  - clip: window-silhouette-night.mov
+    start: 21
+- text: And it's not your ears.
+  shots: []
+  hold: true
+- text: It weighs about 1.4 kilos.
+  shots:
+  - clip: window-reading-silhouette.mov
+    start: 12
+- text: It sits in complete darkness.
+  shots:
+  - clip: curtain-window-back.mov
+    start: 13
+  tone: quiet
+- text: It has never seen light.
+  shots: []
+  tone: quiet
+  hold: true
+- text: It has never heard a sound by itself.
+  shots:
+  - clip: window-silhouette-night.mov
+    start: 31
+- text: But everything you've ever loved happened because of it.
+  shots:
+  - clip: lamp-laptop-notebook-writing.mov
+    start: 30
+- text: Everything you've feared.
+  shots: []
+  hold: true
+- text: Everything you remember.
+  shots:
+  - clip: lamp-laptop-notebook-writing.mov
+    start: 52
+- text: It's your brain.
+  shots:
+  - clip: edit-night-of-creating.mp4
+    start: 31
+  tone: slow
+- text: And most of us know more about our phones than about it.
+  shots:
+  - clip: desk-laptop-wide.mov
+    start: 3
+- chapter: A world built in the dark
+  text: Think about that for a moment.
+  shots:
+  - clip: curtain-window-back.mov
+    start: 28
+  tone: slow
+- text: Your eyes catch the light of a lamp.
+  shots:
+  - clip: lamp-laptop-notebook-writing.mov
+    start: 23
+- text: Your ears catch the rain on the window.
+  shots:
+  - clip: curtain-window-back.mov
+    start: 35
+- text: But your brain never touches any of it.
+  shots: []
+  hold: true
+- text: It only receives tiny electrical signals.
+  shots:
+  - clip: laptop-typing-closeup.mov
+    start: 94
+- text: And from those signals, it builds your whole world.
+  shots:
+  - clip: desk-laptop-wide.mov
+    start: 23
+- text: The warm light.
+  shots:
+  - clip: lamp-laptop-notebook-writing.mov
+    start: 1
+- text: The taste of tea.
+  shots: []
+  hold: true
+- text: The voice you're hearing now.
+  shots:
+  - clip: window-silhouette-night.mov
+    start: 4
+- text: And here's the strange part.
+  shots:
+  - clip: edit-night-of-creating.mp4
+    start: 37
+- text: We almost never stop to ask how.
+  shots: []
+  tone: quiet
+  hold: true
+- chapter: Why I'm here
+  text: Hi, I'm Madina.
+  shots:
+  - clip: desk-laptop-wide.mov
+    start: 8
+- text: I'm 23, and I want to change that.
+  shots: []
+  hold: true
+- text: For you, and for me too.
+  shots:
+  - clip: window-reading-silhouette.mov
+    start: 40
+- text: I'm not a doctor.
+  shots: []
+  hold: true
+- text: I'm someone who wants to understand her own mind.
+  shots:
+  - clip: lamp-laptop-notebook-writing.mov
+    start: 36
+- text: So I'm learning, one chapter at a time.
+  shots: []
+  hold: true
+- text: And I'll bring you what I find.
+  shots:
+  - clip: laptop-typing-closeup.mov
+    start: 100
+- chapter: Simple questions
+  text: Here, we'll ask simple questions.
+  shots:
+  - clip: window-reading-silhouette.mov
+    start: 25
+- text: Why do we dream?
+  shots:
+  - clip: window-silhouette-night.mov
+    start: 37
+  tone: curious
+- text: Why can't we forget some people?
+  shots: []
+  tone: curious
+  hold: true
+- text: Why are we tired when we did nothing?
+  shots:
+  - clip: desk-laptop-wide.mov
+    start: 14
+  tone: curious
+- text: Why do we plan, and never start?
+  shots:
+  - clip: lamp-laptop-notebook-writing.mov
+    start: 5
+  tone: curious
+- text: Brain science isn't only for doctors.
+  shots:
+  - clip: edit-night-of-creating.mp4
+    start: 34
+- text: It's about your sleep.
+  shots:
+  - clip: curtain-window-back.mov
+    start: 20
+- text: Your mood.
+  shots: []
+  hold: true
+- text: Your habits.
+  shots:
+  - clip: lamp-laptop-notebook-writing.mov
+    start: 58
+- text: Your ordinary day.
+  shots: []
+  hold: true
+- chapter: Closing
+  text: Because when you understand your brain, you can be a little kinder to yourself.
+  shots:
+  - clip: window-reading-silhouette.mov
+    start: 45
+- text: And that's where it begins.
+  shots: []
+  tone: slow
+  hold: true
+- text: So, let's start with tonight.
+  shots:
+  - clip: window-silhouette-night.mov
+    start: 26
+- text: With the moment you close your eyes.
+  shots:
+  - clip: curtain-window-back.mov
+    start: 1
+- text: Next time, why you forget your dreams.
+  shots:
+  - clip: lamp-laptop-notebook-writing.mov
+    start: 12
+- text: If this felt familiar, stay a while.
+  shots:
+  - clip: edit-night-of-creating.mp4
+    start: 59
+  tone: quiet
+chapter_tones:
+  Opening: story
+  A world built in the dark: story
+  Why I'm here: diary
+  Simple questions: story
+  Closing: diary
+caption_position: low
+grade:
+  match_strength: 0.55
