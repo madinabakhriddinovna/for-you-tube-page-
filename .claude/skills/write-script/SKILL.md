@@ -14,13 +14,14 @@ AI voiceover. Two kinds of video, often blended:
   learning and feeling. Honest and calm. Keep their own words and tone; don't
   turn it into a fact video or add science they didn't say.
 
-## Shape: long-form video (the main format, ~6–12 min)
+## Shape: long-form video (the main format, **3–4 min**)
 
-Slow AI voice ≈ 130 words/min: 6 min ≈ 800 words, 8 min ≈ 1,050, 12 min ≈ 1,550.
-1. **Opening (first 30 s).** Start inside the idea or a small moment, not with
+Slow AI voice ≈ 130 words/min: 3 min ≈ 400 words, 4 min ≈ 520 words.
+1. **Opening (first 15–20 s).** Start inside the idea or a small moment, not with
    "Hi, welcome to my channel". Raise the question the video answers and hint at
    the payoff, so people stay.
-2. **3–5 chapters**, each with a short title (they become YouTube chapters).
+2. **2–3 chapters** after the opening, each with a short title (YouTube
+   chapters: at least 3 including the opening, each 10 s or longer).
    Each chapter: one idea → what the science says (simply) → what it looks
    like in real life (often the creator's own life) → a small takeaway.
    Short sentences, one idea per sentence (one caption + one shot each).

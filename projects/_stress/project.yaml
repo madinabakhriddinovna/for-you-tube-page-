@@ -1,0 +1,123 @@
+title: "_stress"
+format: long           # long = 1920x1080 YouTube video (main), short = 1080x1920 vertical
+voiceover: auto        # auto = first audio file named voiceover.* in audio/, or none
+music: auto            # auto = first audio file named music.* in audio/, or none
+music_volume: 0.15     # music level under a voiceover (0-1)
+captions: words        # words = phrase by phrase (word-pop for 'bold'), lines = whole line, off
+# caption look: channel default in style.yaml; uncomment to change it for this video
+# caption_style: serif   # minimal | serif | serif-italic | whisper | bold (captions skill)
+# caption_position: low  # low | middle | high
+# caption_size: 1.0      # 1.2 = 20% bigger
+# caption_case: auto     # auto (style decides) | normal | lower | upper
+uppercase: false
+pace_wps: 2.6          # reading speed (words/sec) when there is no voiceover
+whisper_model: small   # speech-to-text model for timing the voiceover
+
+# vibe (see the mood-vibe skill); the channel defaults live in style.yaml
+# vibe: old-world        # old-world | quiet-diary | late-night | curious | punchy
+# transition: dissolve   # cut | dissolve
+# speed: 0.85            # <1 = gentle slow motion on every shot
+# fade_in: 0.6           # seconds from black at the start
+# fade_out: 1.0          # seconds to black at the end
+# chapter_titles: true   # show chapter names on screen (not over the opening)
+
+# One entry per spoken/caption line. 'shots' are clips from clips/;
+# leave shots empty and the editor will auto-assign clips.
+lines:
+- chapter: Opening
+  text: Into light quietly rest sorts helps light calm.
+  shots: []
+- text: Like moment while sorts helps the moment of place light.
+  shots: []
+- text: The in calm rest evening you into sorts every the the the like.
+  shots: []
+- text: The moment dust while of evening the memory you light calm.
+  shots: []
+- text: Settle you small you dust you light calm and the.
+  shots: []
+- text: Settle like sorts day like evening and sorts evening every.
+  shots: []
+- text: In memory of memory dust while and and into helps memory moment.
+  shots: []
+- text: Brain helps you evening moment of dust day small settle in.
+  shots: []
+- text: Dust evening small quietly calm dust memory sorts light day memory moment
+    small.
+  shots: []
+- text: Evening the helps brain and in place into into moment.
+  shots: []
+- text: Day day memory you the light while settle settle you moment memory.
+  shots: []
+- text: Into small calm rest dust settle place evening the.
+  shots: []
+- chapter: The tired brain
+  text: Evening memory the memory light settle while of brain helps.
+  shots: []
+- text: Small into settle while memory of helps small of small the settle settle.
+  shots: []
+- text: Place every calm place the you like day settle into day.
+  shots: []
+- text: Quietly settle rest brain dust quietly quietly the calm the light light rest.
+  shots: []
+- text: Rest sorts place day small and quietly day.
+  shots: []
+- text: Rest memory day dust rest like in and.
+  shots: []
+- text: In every helps helps sorts the and moment every of.
+  shots: []
+- text: While rest sorts rest evening memory while place of the you the moment.
+  shots: []
+- text: Brain evening day calm in memory dust of.
+  shots: []
+- text: You like in memory calm you memory like the moment dust.
+  shots: []
+- text: Every dust like of brain evening and the while brain and.
+  shots: []
+- text: Quietly and and evening day of into.
+  shots: []
+- chapter: The quiet hour
+  text: The the settle brain into while into calm day.
+  shots: []
+- text: Light in place memory brain moment while small sorts while into dust of.
+  shots: []
+- text: While helps sorts dust moment and memory helps the every place.
+  shots: []
+- text: Moment and the day while every into the every of while rest dust.
+  shots: []
+- text: Moment settle small dust settle helps light.
+  shots: []
+- text: You quietly evening brain quietly the day day settle while rest.
+  shots: []
+- text: Every place memory rest small every every sorts and you place light in.
+  shots: []
+- text: The into settle light sorts every brain of quietly moment.
+  shots: []
+- text: The the every sorts place into moment quietly into settle you into quietly.
+  shots: []
+- text: Small and into settle sorts calm rest sorts brain.
+  shots: []
+- text: And the place dust the quietly of sorts brain while you into of.
+  shots: []
+- text: Sorts calm day dust you day evening sorts.
+  shots: []
+- chapter: Closing
+  text: Moment settle and settle rest in helps every sorts while.
+  shots: []
+- text: Every brain the the and evening place every calm moment every moment.
+  shots: []
+- text: Quietly every place calm sorts rest while.
+  shots: []
+- text: Place light settle in helps dust small rest day settle while and while.
+  shots: []
+- text: Small quietly rest quietly light calm quietly like.
+  shots: []
+- text: Like every you moment and brain every day every into and.
+  shots: []
+- text: Every sorts settle place into place quietly you.
+  shots: []
+- text: The you moment quietly rest settle quietly evening.
+  shots: []
+- text: The like the and light small helps.
+  shots: []
+- text: The sorts memory light every quietly memory dust day day.
+  shots: []

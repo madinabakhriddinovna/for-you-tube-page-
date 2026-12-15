@@ -10,7 +10,12 @@ Pipeline: **script → voiceover → shots → colour → draft → feedback →
 check every result by looking at it. Always run from the repo root.
 
 ## 1. Project and script
-- New video: `python3 editor.py new <slug>` (short, lowercase, e.g. `brain-energy`).
+- The creator usually brings a **VIDEO block** from the script chat. Save it to a
+  file and run `python3 editor.py import <slug> <file>` (slug short, lowercase,
+  e.g. `quiet-evenings`): it writes `project.yaml` (lines, chapters, vibe,
+  title) and `notes.md` (titles, sources, shot list, description draft). Check
+  the printed word count (3–4 min ≈ 400–520 words) and chapters.
+- Without a block: `python3 editor.py new <slug>`.
 - Script lines come from the **write-script** skill. If the creator only sent a
   voiceover, `python3 editor.py lines <slug>` writes the lines from the audio;
   then fix spelling/numbers without changing the spoken words.
@@ -26,8 +31,8 @@ check every result by looking at it. Always run from the repo root.
 ## 3. Shot plan
 - Long-form is the main format (`format: long`, 1920x1080). Vertical clips get
   cropped hard in 16:9: prefer horizontal footage and tell the creator if a
-  key shot is vertical. A long video needs a lot of footage (~10–15 different
-  clips per chapter); reuse library clips with different `start` moments.
+  key shot is vertical. A 3–4 min video at 3–6 s per shot needs ~40–60 shots
+  (~25–40 different clips); reuse library clips with different `start` moments.
 - Footage comes from the **footage-library** skill (`library.py find …`) and/or
   the project's own `clips/`.
 - For each line choose 1–2 shots in `project.yaml` (`clip`, optional `start`
@@ -58,7 +63,11 @@ check every result by looking at it. Always run from the repo root.
   shot to shot.
 - Send the draft to the creator (SendUserFile). Apply feedback, re-render.
 - Final: `python3 editor.py render <slug>` → `projects/<slug>/out/<slug>.mp4`,
-  send it, then run **publish-pack**.
+  send it, then run **publish-pack** (title, description with chapters,
+  thumbnail).
+- Chapters: lines with `chapter:` get an on-screen title card (not the
+  opening; `chapter_titles: false` turns them off) and timestamps in
+  `build/chapters.txt`. Heed the printed YouTube notes (≥3 chapters, ≥10 s each).
 
 ## 6. Learn
 - Feedback that should apply to future videos goes into `CLAUDE.md` →

@@ -13,12 +13,12 @@ Paste this into a new chat so it knows the plan.
 - Style: **authentic, real footage, never talking to the camera.** Soft, calm,
   aesthetic "authentic girl vibes" (slow-living / cozy / study-vlog feel), not
   animated, not AI-generated visuals.
-- Format: **long-form YouTube videos** (horizontal, about 6–12 minutes). Shorts
+- Format: **long-form YouTube videos** (horizontal, about 3–4 minutes). Shorts
   maybe later, cut from the long videos.
 
 ## How each video is made
 1. I write posts. They're adapted into a short spoken script:
-   strong opening → a few calm chapters → payoff. About 900–1,500 words.
+   strong opening → a few calm chapters → payoff. About 400–520 words.
 2. I turn the script into an **AI voiceover** (calm, warm, slightly slow voice).
 3. I film my **own footage**: short clips, 3–10 s each, no face-to-camera.
 4. My editing agent (Claude Code, repo `for-you-tube-page-`) cuts the clips to the

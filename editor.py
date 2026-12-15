@@ -6,6 +6,7 @@ Commands:
   new <name>              create projects/<name>/ with a project.yaml template
   scan <name>             probe clips and make thumbnail strips (thumbs/)
   tts <name>              placeholder robot voiceover from the script (testing only)
+  import <name> <file>    create a project from the script chat's VIDEO block
   lines <name>            write the script lines from the voiceover (no script needed)
   time <name>             compute line/word timings (from voiceover if present)
   render <name> [--draft] build the video into projects/<name>/out/
@@ -46,6 +47,7 @@ whisper_model: small   # speech-to-text model for timing the voiceover
 # speed: 0.85            # <1 = gentle slow motion on every shot
 # fade_in: 0.6           # seconds from black at the start
 # fade_out: 1.0          # seconds to black at the end
+# chapter_titles: true   # show chapter names on screen (not over the opening)
 
 # One entry per spoken/caption line. 'shots' are clips from clips/;
 # leave shots empty and the editor will auto-assign clips.
@@ -210,6 +212,80 @@ def cmd_new(a):
     print(f"created {p}\n  put footage in {p/'clips'}\n  voiceover/music in {p/'audio'}")
 
 
+HEADERS = {  # labels in the script chat's VIDEO block -> key
+    "working title": "title", "title": "title", "type": "type", "vibe": "vibe",
+    "length": "length", "script": "script", "source": "sources", "sources": "sources",
+    "source(s)": "sources", "shot list": "shots", "shot ideas": "shots",
+    "description draft": "description", "description": "description",
+}
+CHAPTER_RE = re.compile(r"^\s*(?:#+|\*\*)?\s*chapter\s*(\d+)\s*[:.\-–—]\s*(.+?)\s*\**\s*$", re.I)
+
+
+def parse_block(text):
+    """Split the VIDEO block into sections {key: [lines]}."""
+    sec, cur = {}, None
+    for raw in text.splitlines():
+        line = raw.strip()
+        m = re.match(r"^\**\s*([A-Za-z() ]+?)\s*(?:\([^)]*\))?\s*\**\s*:\s*\**\s*(.*)$", line)
+        key = HEADERS.get(m.group(1).strip().lower()) if m else None
+        if key and not CHAPTER_RE.match(line):
+            cur = key
+            sec.setdefault(cur, [])
+            if m.group(2).strip():
+                sec[cur].append(m.group(2).strip())
+            continue
+        if cur and line:
+            sec[cur].append(line)
+    return sec
+
+
+def cmd_import(a):
+    """Create/refresh a project from the script chat's VIDEO block."""
+    text = Path(a.file).read_text()
+    sec = parse_block(text)
+    if not sec.get("script"):
+        sys.exit("no 'Script' section found in the block")
+    lines, chapter, chapters = [], None, []
+    for l in sec["script"]:
+        m = CHAPTER_RE.match(l)
+        if m:
+            chapter = m.group(2).strip().strip("*").strip()
+            chapters.append(chapter)
+            continue
+        t = re.sub(r"^\s*(?:\d+[.)]|[-*•])\s+", "", l).strip().strip('"“”')
+        if not t:
+            continue
+        entry = {"text": t, "shots": []}
+        if chapter is not None:
+            entry = {"chapter": chapter, **entry}
+            chapter = None
+        lines.append(entry)
+    p = PROJECTS / a.name
+    if not p.exists():
+        for sub_ in ("clips", "audio", "thumbs", "out", "build"):
+            (p / sub_).mkdir(parents=True)
+    title = (sec.get("title") or [a.name])[0].strip("*").strip()
+    head = TEMPLATE.format(title=title.replace('"', "'")).split("\nlines:")[0].rstrip() + "\n"
+    vibe = (sec.get("vibe") or [""])[0].lower().strip(" *")
+    vibe = next((v for v in VIBES if v in vibe), None)
+    if vibe:
+        head = head.replace("# vibe: old-world        #", f"vibe: {vibe}               #")
+    body = yaml.safe_dump({"lines": lines}, sort_keys=False, allow_unicode=True, width=1000)
+    (p / "project.yaml").write_text(head + "\n" + body)
+    notes = [f"# {title}", ""]
+    for key, label in (("title", "Titles"), ("type", "Type"), ("vibe", "Vibe"), ("length", "Length"),
+                       ("sources", "Sources"), ("shots", "Shot list"), ("description", "Description draft")):
+        if sec.get(key):
+            notes += [f"## {label}", *sec[key], ""]
+    notes += ["## Original block", "```", text.strip(), "```", ""]
+    (p / "notes.md").write_text("\n".join(notes))
+    words = sum(len(l["text"].split()) for l in lines)
+    print(f"{p}: {len(lines)} lines, {len(chapters)} chapters, {words} words "
+          f"(~{words / 130:.1f} min at 130 wpm), vibe: {vibe or 'channel default'}")
+    for c in chapters:
+        print(f"  chapter: {c}")
+
+
 def cmd_scan(a):
     p = project_dir(a.name)
     thumbs = p / "thumbs"
@@ -361,12 +437,46 @@ def compute_timing(p, cfg):
     return data
 
 
+def fmt_ts(t):
+    t = int(t)
+    return f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}" if t >= 3600 else f"{t // 60}:{t % 60:02d}"
+
+
+def chapter_list(cfg, timing):
+    """[(title, start_seconds)]; the first chapter always starts at 0:00 (YouTube rule)."""
+    ch = [(l["chapter"], 0.0 if i == 0 else timing["lines"][i]["start"])
+          for i, l in enumerate(cfg["lines"]) if l.get("chapter")]
+    if ch and ch[0][1] > 0:
+        ch[0] = (ch[0][0], 0.0)
+    return ch
+
+
+def write_chapters(p, cfg, timing):
+    ch = chapter_list(cfg, timing)
+    if not ch:
+        return None
+    txt = "\n".join(f"{fmt_ts(t)} {name}" for name, t in ch)
+    (p / "build" / "chapters.txt").write_text(txt + "\n")
+    warn = []
+    if len(ch) < 3:
+        warn.append("YouTube needs at least 3 chapters to show them")
+    for (n1, t1), (n2, t2) in zip(ch, ch[1:] + [("end", timing["total"])]):
+        if t2 - t1 < 10:
+            warn.append(f"chapter '{n1}' is shorter than 10 s (YouTube minimum)")
+    return txt, warn
+
+
 def cmd_time(a):
     p, cfg = load(a.name)
     d = compute_timing(p, cfg)
     for l, txt in zip(d["lines"], d["script"]):
         print(f"{l['start']:6.2f}-{l['end']:6.2f}  {txt}")
     print(f"total {d['total']:.2f}s")
+    r = write_chapters(p, cfg, d)
+    if r:
+        print("\nYouTube chapters (build/chapters.txt):\n" + r[0])
+        for w in r[1]:
+            print("  note:", w)
 
 
 def get_timing(p, cfg):
@@ -482,6 +592,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Chap,Cormorant Garamond Medium,{round((92 if short else 74) * float(cfg.get("chapter_title_size", 1.0)))},&H00C8DBEA,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,{10 if short else 8},0,1,0,2,5,90,90,0,1
 Style: Cap,{st["font"]},{size},{st["colour"]},&H00FFFFFF,&H00000000,{st["back"]},0,{st.get("italic", 0)},0,0,100,100,{st["spacing"]},0,1,{st.get("outline", 0)},{st["shadow"]},2,90,90,{margin_v},1
 
 [Events]
@@ -516,6 +627,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 ev.append((s0, e, pop + " ".join(parts)))
     body = "".join(f"Dialogue: 0,{ass_time(s0)},{ass_time(e)},Cap,,0,0,0,,{t}\n"
                    for s0, e, t in ev if e > s0)
+    if cfg.get("chapter_titles", True) and cfg.get("lines"):
+        for k, (name, t0) in enumerate(chapter_list(cfg, timing)):
+            if k == 0:  # no title card over the opening
+                continue
+            body += (f"Dialogue: 1,{ass_time(t0 + 0.2)},{ass_time(t0 + 3.4)},Chap,,0,0,0,,"
+                     f"{{\\fad(700,700)}}{esc(name.upper())}\n")
     path.write_text(hdr + body)
 
 
@@ -586,7 +703,7 @@ def cmd_render(a):
     dissolve = cfg.get("transition", "cut") == "dissolve" and len(shots) > 1
     xd = float(cfg.get("dissolve_seconds", 0.6))
     xf = round(xd * FPS) if dissolve else 0  # extra frames each shot carries into the next
-    frames_done, seg_frames = 0, []
+    frames_done, seg_frames, jobs = 0, [], []
     for i, sh in enumerate(shots):
         # snap to whole frames so the cuts stay in sync with the voiceover
         end_frame = round(sum(s["dur"] for s in shots[: i + 1]) * FPS)
@@ -596,15 +713,21 @@ def cmd_render(a):
         seg_frames.append(nframes)
         dur = (nframes + tail) / FPS
         sp = sh["speed"]
-        gf = clip_grade(sh["clip"], cfg, p)
+        gf = clip_grade(sh["clip"], cfg, p)  # builds/caches the clip's LUT (sequential)
         vf = (f"setpts=PTS/{sp},scale={W}:{H}:force_original_aspect_ratio=increase,"
               f"crop={W}:{H},{gf + ',' if gf else ''}fps={FPS},setsar=1,format=yuv420p,"
               f"tpad=stop_mode=clone:stop_duration={dur:.3f}")
-        run(["ffmpeg", "-y", "-v", "error", "-ss", f"{sh['start']:.3f}", "-i", str(sh["clip"]),
-             "-vf", vf, "-frames:v", str(nframes + tail), "-an", "-c:v", "libx264", *preset,
-             str(seg_dir / f"{i:03d}.mp4")])
-        print(f"  shot {i+1}/{len(shots)}  line {sh['line']+1}  {sh['clip'].name} "
-              f"@{sh['start']:.1f}s  {nframes / FPS:.2f}s")
+        jobs.append((["ffmpeg", "-y", "-v", "error", "-ss", f"{sh['start']:.3f}", "-i", str(sh["clip"]),
+                      "-vf", vf, "-frames:v", str(nframes + tail), "-an", "-c:v", "libx264", *preset,
+                      str(seg_dir / f"{i:03d}.mp4")],
+                     f"  shot {i+1}/{len(shots)}  line {sh['line']+1}  {sh['clip'].name} "
+                     f"@{sh['start']:.1f}s  {nframes / FPS:.2f}s"))
+    from concurrent.futures import ThreadPoolExecutor
+    def cut(job):
+        run(job[0])
+        print(job[1], flush=True)
+    with ThreadPoolExecutor(max_workers=2) as ex:  # ffmpeg is multi-threaded already
+        list(ex.map(cut, jobs))
     segs = sorted(seg_dir.glob("*.mp4"))
     raw = build / "picture.mp4"
     total = frames_done / FPS
@@ -674,7 +797,12 @@ def cmd_render(a):
          "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
          "-c:v", "libx264", *preset, "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-ar", "48000", "-b:a", "192k", "-movflags", "+faststart", str(out)])
+    r = write_chapters(p, cfg, timing)
     print(f"\nrendered {out}  ({total:.1f}s, {W}x{H})")
+    if r:
+        print("YouTube chapters (build/chapters.txt):\n" + r[0])
+        for w in r[1]:
+            print("  note:", w)
 
 
 def frame_stats(img):
@@ -775,6 +903,9 @@ def main():
     for name in ("new", "scan", "tts", "time", "lines"):
         s = sub.add_parser(name)
         s.add_argument("name")
+    im = sub.add_parser("import", help="create a project from the script chat's VIDEO block")
+    im.add_argument("name")
+    im.add_argument("file")
     r = sub.add_parser("render")
     r.add_argument("name")
     r.add_argument("--draft", action="store_true", help="half resolution, fast")
@@ -784,7 +915,7 @@ def main():
     c = sub.add_parser("compare", help="reference look vs your graded clips")
     c.add_argument("name")
     a = ap.parse_args()
-    {"lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
+    {"import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
      "render": cmd_render, "frames": cmd_frames, "compare": cmd_compare}[a.cmd](a)
 
 

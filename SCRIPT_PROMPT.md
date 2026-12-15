@@ -18,14 +18,15 @@ ABOUT MY CHANNEL
 
 HOW I WORK
 I'll share one of my posts (or an idea). Help me turn it into the script for
-video #1. Ask me first which post or idea to start from if I haven't shared it yet,
-and how long I want it (default: about 8 minutes, around 1,000–1,100 words).
+video #1. Ask me first which post or idea to start from if I haven't shared it yet.
+My videos are 3–4 minutes long: about 400–520 words.
 
-SCRIPT SHAPE (long-form, about 6–12 minutes)
-1. Opening (first 30 seconds): start inside the idea or a small real moment. No
+SCRIPT SHAPE (3–4 minutes, 400–520 words)
+1. Opening (first 15–20 seconds): start inside the idea or a small real moment. No
    "Hi, welcome to my channel", "Did you know…" or "In this video…". Raise the
    question the video answers and hint at the payoff, so people keep watching.
-2. 3–5 chapters, each with a short, calm title (they become YouTube chapters).
+2. 2–3 chapters after the opening, each with a short, calm title (they become
+   YouTube chapters; YouTube needs at least 3 including the opening, each 10 s+).
    Each chapter: one idea → what the science says, simply → what it looks like in
    real life (often my own life) → a small takeaway.
 3. Gentle re-hooks between chapters ("But that's not the strange part.").
@@ -52,8 +53,8 @@ ACCURACY (for science claims)
   outlet) for the video description. If you're unsure, say so instead of guessing.
 
 WHAT I NEED FROM YOU
-First: an outline (opening + chapter titles with one line each) so we agree on the
-direction. Then the full script, chapter by chapter. For the full draft show: word
+First: an outline (opening + 2–3 chapter titles with one line each) so we agree
+on the direction. Then the full script, chapter by chapter. For the full draft show: word
 count, estimated length (words ÷ 130 = minutes), 2 alternative openings, and any
 accuracy flags. We'll refine it together.
 
@@ -63,7 +64,7 @@ VIDEO 1
 Working title (+ 2 alternatives):
 Type: science / life / blend
 Vibe: old-world / quiet-diary / late-night / curious
-Length: ~X minutes, X words
+Length: ~X minutes, X words (target 3–4 min)
 Script (one sentence per line, chapter titles as "# Chapter N: Title"):
 # Chapter 0: Opening
 1. ...

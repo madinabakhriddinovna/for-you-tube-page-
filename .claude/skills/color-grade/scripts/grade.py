@@ -99,8 +99,20 @@ def usable(im):
 
 
 def ref_stats(d):
-    imgs = [im for f in ref_files(d) for im in frames(f, 10) if usable(im)]
-    return stats(imgs)
+    """Lab mean/std of the reference videos, cached until the references change."""
+    files = ref_files(d)
+    key = [[f.name, f.stat().st_size, int(f.stat().st_mtime)] for f in files]
+    cache = REPO / "build" / "ref_stats.json"
+    if cache.exists():
+        c = json.loads(cache.read_text())
+        if c.get("dir") == str(Path(d).resolve()) and c.get("key") == key:
+            return np.array(c["mean"]), np.array(c["std"])
+    imgs = [im for f in files for im in frames(f, 10) if usable(im)]
+    m, s = stats(imgs)
+    cache.parent.mkdir(exist_ok=True)
+    cache.write_text(json.dumps({"dir": str(Path(d).resolve()), "key": key,
+                                 "mean": m.tolist(), "std": s.tolist()}))
+    return m, s
 
 
 def build_lut(src_stats, ref, strength, size=33):
