@@ -31,6 +31,7 @@ voiceover: auto        # auto = first audio file named voiceover.* in audio/, or
 music: auto            # auto = first audio file named music.* in audio/, or none
 music_volume: 0.15     # music level under a voiceover (0-1)
 captions: words        # words = 2-3 word pop captions, lines = whole line, off
+caption_style: minimal # minimal = small cream text, fades (channel default); bold = big yellow pop
 uppercase: false
 pace_wps: 2.6          # reading speed (words/sec) when there is no voiceover
 whisper_model: small   # speech-to-text model for timing the voiceover
@@ -350,8 +351,9 @@ def chunk_words(words, max_words=3, max_chars=18):
 
 def write_ass(path, timing, cfg, W, H):
     short = cfg["format"] == "short"
-    size = 124 if short else 76
-    margin_v = 600 if short else 100
+    minimal = cfg.get("caption_style", "minimal") == "minimal"
+    size = (76 if minimal else 124) if short else (48 if minimal else 76)
+    margin_v = (520 if minimal else 600) if short else 100
     hdr = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -361,12 +363,14 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Inter ExtraBold,{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,7,2,2,80,80,{margin_v},1
+Style: Cap,{"Inter SemiBold" if minimal else "Inter ExtraBold"},{size},{"&H00DCEBF2" if minimal else "&H00FFFFFF"},&H00FFFFFF,&H00000000,{"&HA0000000" if minimal else "&H80000000"},0,0,0,0,100,100,{4 if minimal else 0},0,1,{0 if minimal else 7},{3 if minimal else 2},2,90,90,{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     hl = "{\\c&H3DD9FF&}"  # warm yellow highlight (BGR)
+    if minimal:  # quiet captions: whole phrase in cream, no word highlight, soft fade
+        cfg = {**cfg, "captions": "lines" if cfg["captions"] != "off" else "off"}
     esc = lambda s: s.replace("{", "(").replace("}", ")").replace("\\", "/")
     up = (lambda s: s.upper()) if cfg["uppercase"] else (lambda s: s)
     ev = []
@@ -375,6 +379,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         line_end = min(line["end"] + 0.35, nxt)
         if cfg["captions"] == "lines":
             txt = esc(up(" ".join(w["w"] for w in line["words"])))
+            if minimal:
+                txt = "{\\fad(180,180)}" + txt
             ev.append((line["start"], line_end, txt))
             continue
         chunks = chunk_words(line["words"])

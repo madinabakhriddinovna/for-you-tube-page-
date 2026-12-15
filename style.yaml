@@ -1,14 +1,17 @@
 # Channel-wide look, applied to every video (a project.yaml 'grade:' block overrides it).
-# Tuned by comparing against the videos in references/  (python3 editor.py compare <name>)
+# Tuned from the reference reels in references/ (Dec 2026):
+#   dark & moody (avg brightness ~39/255, 78% of the frame in shadow), muted colour,
+#   deep green/teal shadows, warm amber highlights from practical lamps,
+#   soft contrast, deep blacks, old-world cinematic feel.
+# Starting point: re-check with `python3 editor.py compare <name>` on real clips.
 grade:
-  # lut: my-look.cube      # a .cube LUT in looks/, if you have one
-  # warmth: 5600           # colour temperature in K: lower = warmer, higher = cooler
-  # contrast: 1.0          # 1 = unchanged
-  # saturation: 1.0        # 1 = unchanged, 0.8 = more muted
-  # brightness: 0.0        # -0.1 .. 0.1
-  # gamma: 1.0
-  # shadows: "0 0 0"       # r g b tint for shadows, e.g. "0 0 0.05" = teal-ish shadows
-  # highlights: "0 0 0"
-  # fade: 0                # lifted blacks (film look), 0 .. 0.1
-  # vignette: false
-  # grain: 0               # film grain, 0 .. 20
+  warmth: 5000            # warm overall (tungsten lamps, warm skin and reds)
+  saturation: 0.9         # a little muted, but warm colours (reds, amber) stay rich
+  contrast: 1.06
+  brightness: -0.04
+  gamma: 0.9              # darker mid-tones, moody
+  shadows: "-0.04 0.02 0.03"     # green/teal shadows
+  highlights: "0.06 0.02 -0.04"  # warm amber highlights
+  fade: 0.015             # barely lifted blacks (stay deep)
+  vignette: true
+  grain: 4                # subtle film texture

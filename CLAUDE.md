@@ -73,13 +73,23 @@ Then change the house style and `style.yaml` to match.
 ## House style (defaults until the creator says otherwise)
 
 - Vertical 1080x1920 Shorts, 30 fps.
-- Shot length 1.5–3 s; never hold one shot longer than ~4 s.
+- Shot length: **slow and calm**: 3–6 s per shot (the references are single
+  long takes, 12–26 s, 0–1 cuts). Let shots breathe; no fast cutting.
 - Match literally when you can (line about sleep → someone sleeping); when you
   can't, match the mood (calm, busy, close-up texture).
 - Don't reuse a clip twice in a row; avoid using the same moment twice.
-- Captions: 2–3 words at a time, current word highlighted in warm yellow.
+- Captions: **minimal** (`caption_style: minimal`, the default): small cream
+  text, a phrase at a time, soft fade. The big yellow word-pop style
+  (`caption_style: bold`) only if the creator asks for it.
 - Music quiet under voice; no music louder than the voice.
 
 ## Creator preferences (learned)
 
-_None yet. Add each preference as a bullet with the date._
+- 2026-12-15, **reference look** (4 reels in `references/`, a fashion brand's
+  films, used for look only): dark, moody, old-world cinematic interiors; deep
+  green/teal walls and shadows; warm amber practical lamps; warm skin and rich
+  reds/rust against the teal (soft teal-and-orange); deep blacks, soft
+  contrast; slow handheld single takes; almost no on-screen text, just a
+  small, clean uppercase word. Encoded in `style.yaml`.
+- When choosing shots, prefer warm-lit, darker, textured moments (lamps,
+  windows at dusk, fabric, wood, plants) over bright flat daylight.
