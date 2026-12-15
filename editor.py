@@ -340,6 +340,14 @@ SOFTEN = ("highpass=f=70,equalizer=f=220:t=q:w=1:g=2,equalizer=f=4000:t=q:w=1.5:
           "lowpass=f=7500,loudnorm=I=-19:TP=-2:LRA=7,aresample=48000")  # the soft "second version" finish
 
 
+def disguise(cfg):
+    """Shift the creator's voice a little (pitch + timbre together), so what is published
+    is a softer cousin of their real voice, not an exact copy. style.yaml: voice_shift
+    (semitones; -1 = a little lower and calmer, 0 = off)."""
+    st = float(cfg.get("voice_shift", 0))
+    return f"rubberband=pitch={2 ** (st / 12):.5f}:formant=shifted," if st else ""
+
+
 def cmd_myvoice(a):
     """Store a clean sample of the creator's own voice for cloning (voices/me/, gitignored)."""
     src = Path(a.file)
@@ -425,7 +433,7 @@ def voice_mine(a, p, cfg):
         tmp = audio_dir / f"_raw_{gi:02d}.wav"
         sf.write(tmp, np.concatenate(parts), m.sr)
         out = audio_dir / f"voiceover_{gi:02d}.wav"
-        run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-af", SOFTEN, "-ac", "1", str(out)])
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-af", disguise(cfg) + SOFTEN, "-ac", "1", str(out)])
         tmp.unlink()
         print(f"  {out.name}: {len(lines)} lines, {probe(out)['duration']:.1f}s")
     print(f"your voice, {total} lines. Next: python3 editor.py time {a.name}")
@@ -474,7 +482,7 @@ def cmd_cleanvoice(a):
     if src.resolve() != raw.resolve():
         shutil.copy2(src, raw)
     max_pause = float(a.max_pause)
-    chain = ",".join([
+    chain = disguise(cfg) + ",".join([
         "highpass=f=80",                                  # rumble, handling noise
         "afftdn=nr=12:nf=-45:tn=1",                       # steady background noise
         "deesser=i=0.4",                                  # softer harsh 's'

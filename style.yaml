@@ -39,3 +39,4 @@ video:
   voice: af_heart           # af_heart | af_bella | af_nicole | bf_emma | bf_isabella | ...
   voice_speed: 0.88         # <1 = slower, calmer
   voice_pause: 0.45         # seconds of silence after each sentence
+  voice_shift: -1           # creator's voice shifted a little (semitones) so it is not an exact copy; 0 = off

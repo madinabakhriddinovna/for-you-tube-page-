@@ -98,6 +98,11 @@ Then change the house style and `style.yaml` to match.
   They don't want to record every video: their voice is **cloned** locally
   (`myvoice`, `voice --mine`). They don't want anyone else using their voice:
   the sample in `voices/me/` never goes to git or any outside service.
+  They want their voice **changed a little** so the published voice is not an
+  exact copy of theirs ("I don't want someone to use that"): `voice_shift` in
+  `style.yaml` (semitones, now -1) is applied to the clone and to their own
+  recordings. They're not a native English speaker: if they read a script, fix
+  mispronounced lines by replacing them with the clone, not by asking them to re-read.
 
 - 2026-12-15, **reference look** (4 reels in `references/`, a fashion brand's
   films, used for look only): dark, moody, old-world cinematic interiors; deep
