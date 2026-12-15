@@ -69,6 +69,10 @@ check every result by looking at it. Always run from the repo root.
   opening; `chapter_titles: false` turns them off) and timestamps in
   `build/chapters.txt`. Heed the printed YouTube notes (≥3 chapters, ≥10 s each).
 
+Render times here (4 CPU cores): a 3-minute video with ~45 shots and dissolves
+takes ~13 min at full quality (prints a timer per stage); drafts are much
+faster. Run the final render in the background and tell the creator it's going.
+
 ## 6. Learn
 - Feedback that should apply to future videos goes into `CLAUDE.md` →
   "Creator preferences" (dated, in the creator's words) and, if it's a

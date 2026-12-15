@@ -694,9 +694,16 @@ def cmd_render(a):
     seg_dir = build / "segments"
     shutil.rmtree(seg_dir, ignore_errors=True)
     seg_dir.mkdir(parents=True)
+    # final encode: careful; in-between files: fast but near-lossless (they're re-encoded)
+    preset = ["-preset", "ultrafast", "-crf", "28"] if a.draft else ["-preset", "medium", "-crf", "20"]
+    inter = ["-preset", "ultrafast", "-crf", "26"] if a.draft else ["-preset", "veryfast", "-crf", "12"]
+    import time as _t
+    t_start = _t.time()
+    def stage(name):
+        print(f"[{_t.time() - t_start:6.0f}s] {name}", flush=True)
     timing = get_timing(p, cfg)
+    stage("timing ready")
     shots = plan_shots(p, cfg, timing)
-    preset = ["-preset", "ultrafast", "-crf", "28"] if a.draft else ["-preset", "medium", "-crf", "18"]
 
     # 1. cut + reframe every shot to the same size/fps
     # transition: cut (hard cuts) | dissolve (soft cross-fades, dreamy)
@@ -718,16 +725,18 @@ def cmd_render(a):
               f"crop={W}:{H},{gf + ',' if gf else ''}fps={FPS},setsar=1,format=yuv420p,"
               f"tpad=stop_mode=clone:stop_duration={dur:.3f}")
         jobs.append((["ffmpeg", "-y", "-v", "error", "-ss", f"{sh['start']:.3f}", "-i", str(sh["clip"]),
-                      "-vf", vf, "-frames:v", str(nframes + tail), "-an", "-c:v", "libx264", *preset,
+                      "-vf", vf, "-frames:v", str(nframes + tail), "-an", "-c:v", "libx264", *inter,
                       str(seg_dir / f"{i:03d}.mp4")],
                      f"  shot {i+1}/{len(shots)}  line {sh['line']+1}  {sh['clip'].name} "
                      f"@{sh['start']:.1f}s  {nframes / FPS:.2f}s"))
+    stage(f"colour LUTs ready, cutting {len(jobs)} shots")
     from concurrent.futures import ThreadPoolExecutor
     def cut(job):
         run(job[0])
         print(job[1], flush=True)
     with ThreadPoolExecutor(max_workers=2) as ex:  # ffmpeg is multi-threaded already
         list(ex.map(cut, jobs))
+    stage("shots cut, joining")
     segs = sorted(seg_dir.glob("*.mp4"))
     raw = build / "picture.mp4"
     total = frames_done / FPS
@@ -747,15 +756,16 @@ def cmd_render(a):
             prev = lab
         chain.append(f"{prev}{','.join(ends) or 'null'},format=yuv420p[v]")
         run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", ";".join(chain), "-map", "[v]",
-             "-frames:v", str(frames_done), "-c:v", "libx264", *preset, str(raw)])
+             "-frames:v", str(frames_done), "-c:v", "libx264", *inter, str(raw)])
     else:
         lst = seg_dir / "list.txt"
         lst.write_text("".join(f"file '{f_.name}'\n" for f_ in segs))
         run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-             *(["-vf", ",".join(ends), "-c:v", "libx264", *preset] if ends else ["-c", "copy"]),
+             *(["-vf", ",".join(ends), "-c:v", "libx264", *inter] if ends else ["-c", "copy"]),
              str(raw)])
 
     # 2. captions + audio
+    stage("picture joined, adding captions and sound")
     inputs = ["-i", str(raw)]
     vchain = "[0:v]"
     if cfg["captions"] != "off":
@@ -797,6 +807,7 @@ def cmd_render(a):
          "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
          "-c:v", "libx264", *preset, "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-ar", "48000", "-b:a", "192k", "-movflags", "+faststart", str(out)])
+    stage("done")
     r = write_chapters(p, cfg, timing)
     print(f"\nrendered {out}  ({total:.1f}s, {W}x{H})")
     if r:
