@@ -114,9 +114,11 @@ Then change the house style and `style.yaml` to match.
 - 2026-12-16, **draft 1 feedback: "horrible editing, voiceover also".** Two causes:
   (1) "Messy dissolves": long cross-fades looked muddy. Use **clean cuts**
   (`transition: cut`); a fade only at the very start/end. (2) "Doesn't sound like
-  me": the voice sample had been filtered (denoise/loudnorm/silence cut), which
-  wiped out their voice (speaker similarity 0.72; 0.70 = a stranger). Never filter the
-  clone sample; check similarity to their real recording is ≥ 0.9 before using a clone.
+  me": the voice sample had been filtered (denoise/loudnorm/silence cut) and the
+  output had a "soft" EQ (lowpass, -4 dB at 4 kHz). Never filter the clone sample,
+  never EQ the clone's output (level only). Speaker similarity (Chatterbox `ve`,
+  as_spk) is **loudness-sensitive**: always match the RMS to their real recording
+  before comparing. Level-matched: stranger 0.81, draft-1 voice 0.91, fixed 0.95.
 
 - 2026-12-15, **reference look** (4 reels in `references/`, a fashion brand's
   films, used for look only): dark, moody, old-world cinematic interiors; deep
