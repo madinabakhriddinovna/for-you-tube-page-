@@ -349,8 +349,7 @@ VOICE_FILES = {
 
 
 MY_VOICE = VOICE_DIR / "me" / "reference.wav"   # the creator's own voice sample: private, never in git
-SOFTEN = ("highpass=f=70,equalizer=f=220:t=q:w=1:g=2,equalizer=f=4000:t=q:w=1.5:g=-4,"
-          "lowpass=f=7500,loudnorm=I=-19:TP=-2:LRA=7,aresample=48000")  # the soft "second version" finish
+SOFTEN = "highpass=f=70,loudnorm=I=-19:TP=-2:LRA=7,aresample=48000"  # level only: EQ changed the voice
 
 
 def disguise(cfg):
@@ -369,10 +368,10 @@ def cmd_myvoice(a):
     MY_VOICE.parent.mkdir(parents=True, exist_ok=True)
     os.chmod(MY_VOICE.parent, 0o700)
     trim = ["-ss", str(a.start)] if a.start else []
-    run(["ffmpeg", "-y", "-v", "error", *trim, "-i", str(src), "-t", str(a.seconds), "-af",
-         "highpass=f=80,afftdn=nr=12:nf=-45:tn=1,silenceremove=stop_periods=-1:stop_duration=0.6:"
-         "stop_threshold=-45dB:stop_silence=0.4,loudnorm=I=-18:TP=-2,aresample=24000",
-         "-ac", "1", str(MY_VOICE)])
+    # NO filtering: denoise/loudnorm/silence-cut on the sample made the clone sound like
+    # someone else (speaker similarity 0.72 vs 0.95 unfiltered). Only cut + resample.
+    run(["ffmpeg", "-y", "-v", "error", *trim, "-i", str(src), "-t", str(a.seconds),
+         "-ac", "1", "-ar", "24000", str(MY_VOICE)])
     print(f"your voice sample: {MY_VOICE} ({probe(MY_VOICE)['duration']:.1f}s). "
           f"Stays on this machine, ignored by git.")
     print("next: python3 editor.py voice <project> --mine")
@@ -425,12 +424,12 @@ def voice_mine(a, p, cfg):
     torch.manual_seed(int(cfg.get("voice_seed", 7)))
     print("loading the voice model (first time downloads ~3 GB) ...")
     m = ChatterboxTTS.from_pretrained(device="cpu")
-    m.prepare_conditionals(str(MY_VOICE), exaggeration=float(cfg.get("clone_expression", 0.35)))
+    m.prepare_conditionals(str(MY_VOICE), exaggeration=float(cfg.get("clone_expression", 0.3)))
     pause = float(cfg.get("voice_pause", 0.45))
     clear_old_voice(p)
     audio_dir = p / "audio"
     groups = chapter_groups(cfg, full=True)
-    base_x, base_pace = float(cfg.get("clone_expression", 0.35)), float(cfg.get("clone_pace", 0.3))
+    base_x, base_pace = float(cfg.get("clone_expression", 0.3)), float(cfg.get("clone_pace", 0.6))
     total = sum(len(g) for g in groups); done = 0; t0 = time.time()
     for gi, lines in enumerate(groups, 1):
         parts = []
@@ -770,14 +769,14 @@ POSITIONS = {"low": 520, "middle": 860, "high": 1250}   # distance from the bott
 
 # Named vibes: one word in project.yaml (vibe: quiet-diary) sets these defaults.
 VIBES = {
-    "old-world":     dict(caption_style="serif", transition="dissolve", dissolve_seconds=0.6,
+    "old-world":     dict(caption_style="serif", transition="cut", dissolve_seconds=0.6,
                           speed=0.9, fade_in=0.5, fade_out=1.2, music_volume=0.14),
-    "quiet-diary":   dict(caption_style="whisper", transition="dissolve", dissolve_seconds=0.8,
+    "quiet-diary":   dict(caption_style="whisper", transition="cut", dissolve_seconds=0.8,
                           speed=0.85, fade_in=0.8, fade_out=1.5, music_volume=0.12),
     "late-night":    dict(caption_style="serif-italic", caption_position="middle",
-                          transition="dissolve", dissolve_seconds=1.0, speed=0.8, fade_in=1.0,
+                          transition="cut", dissolve_seconds=1.0, speed=0.8, fade_in=1.0,
                           fade_out=2.0, music_volume=0.12),
-    "curious":       dict(caption_style="minimal", transition="dissolve", dissolve_seconds=0.3,
+    "curious":       dict(caption_style="minimal", transition="cut", dissolve_seconds=0.3,
                           speed=1.0, fade_in=0.3, fade_out=0.8, music_volume=0.16),
     "punchy":        dict(caption_style="bold", transition="cut", speed=1.0, fade_in=0,
                           fade_out=0.4, music_volume=0.18),
@@ -1143,7 +1142,7 @@ def main():
     mv = sub.add_parser("myvoice", help="store a sample of your own voice for cloning (private)")
     mv.add_argument("file")
     mv.add_argument("--start", type=float, help="seconds into the recording to start from")
-    mv.add_argument("--seconds", type=float, default=25)
+    mv.add_argument("--seconds", type=float, default=12)
     im = sub.add_parser("import", help="create a project from the script chat's VIDEO block")
     im.add_argument("name")
     im.add_argument("file")

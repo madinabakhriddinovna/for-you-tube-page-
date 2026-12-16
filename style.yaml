@@ -29,7 +29,7 @@ video:
   caption_position: low     # low | middle | high
   caption_size: 1.0
   caption_case: auto        # auto (the style decides) | normal | lower | upper
-  transition: dissolve      # cut | dissolve (soft cross-fades)
+  transition: cut      # cut | dissolve (soft cross-fades)
   dissolve_seconds: 0.6
   speed: 0.9                # gentle slow motion on every shot (1 = real time)
   fade_in: 0.5              # from black at the start

@@ -201,3 +201,4 @@ chapter_tones:
 caption_position: low
 grade:
   match_strength: 0.55
+transition: cut

@@ -111,6 +111,13 @@ Then change the house style and `style.yaml` to match.
   They're not a native English speaker: if they read a script, fix
   mispronounced lines by replacing them with the clone, not by asking them to re-read.
 
+- 2026-12-16, **draft 1 feedback: "horrible editing, voiceover also".** Two causes:
+  (1) "Messy dissolves": long cross-fades looked muddy. Use **clean cuts**
+  (`transition: cut`); a fade only at the very start/end. (2) "Doesn't sound like
+  me": the voice sample had been filtered (denoise/loudnorm/silence cut), which
+  wiped out their voice (speaker similarity 0.72; 0.70 = a stranger). Never filter the
+  clone sample; check similarity to their real recording is ≥ 0.9 before using a clone.
+
 - 2026-12-15, **reference look** (4 reels in `references/`, a fashion brand's
   films, used for look only): dark, moody, old-world cinematic interiors; deep
   green/teal walls and shadows; warm amber practical lamps; warm skin and rich
