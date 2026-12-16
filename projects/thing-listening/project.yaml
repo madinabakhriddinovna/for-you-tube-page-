@@ -190,7 +190,7 @@ lines:
 - text: If this felt familiar, stay a while.
   shots:
   - clip: edit-night-of-creating.mp4
-    start: 59
+    start: 59.7
   tone: quiet
 chapter_tones:
   Opening: story
