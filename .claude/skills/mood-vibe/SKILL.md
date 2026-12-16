@@ -10,14 +10,18 @@ unhurried.** Long gentle shots, warm lamp light in dark rooms, almost no text,
 nothing that shouts. Colour is the **color-grade** skill and text is the
 **captions** skill; this skill is about everything around them.
 
+> **Creator feedback (2026-12-16): dissolves between shots looked "messy".** All
+> vibes use clean cuts; calm comes from long shots and slow motion, not cross-fades.
+> Only use `transition: dissolve` if the creator asks for it.
+
 ## Vibes (one word in `project.yaml`: `vibe: <name>`)
 
 | vibe | captions | motion | transitions | music |
 |---|---|---|---|---|
-| `old-world` (**channel default**, in `style.yaml`) | serif | slow-mo 0.9 | dissolve 0.6 s, fade in/out | soft piano, strings, cello |
-| `quiet-diary` (personal life) | whisper, lowercase | slow-mo 0.85 | dissolve 0.8 s, long fades | lo-fi, ambient, room tone / rain |
-| `late-night` (thoughts, feelings) | serif-italic, middle | slow-mo 0.8 | dissolve 1.0 s, 2 s fade out | ambient drone, felt piano |
-| `curious` (brain facts, lighter) | minimal | real time | short dissolve 0.3 s | light piano, plucks, music box |
+| `old-world` (**channel default**, in `style.yaml`) | serif | slow-mo 0.9 | clean cuts, fade in/out | soft piano, strings, cello |
+| `quiet-diary` (personal life) | whisper, lowercase | slow-mo 0.85 | clean cuts, long fades | lo-fi, ambient, room tone / rain |
+| `late-night` (thoughts, feelings) | serif-italic, middle | slow-mo 0.8 | clean cuts, 2 s fade out | ambient drone, felt piano |
+| `curious` (brain facts, lighter) | minimal | real time | clean cuts | light piano, plucks, music box |
 | `punchy` (only if asked) | bold word-pop | real time | hard cuts | upbeat |
 
 Any single key can still be set by hand in the project (it wins over the vibe):
