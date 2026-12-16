@@ -360,6 +360,48 @@ def disguise(cfg):
     return f"rubberband=pitch={2 ** (st / 12):.5f}:formant=shifted," if st else ""
 
 
+def slow_voice(path, tempo=0.88, pause_mult=1.7, thresh_db=-40, min_gap=0.22):
+    """Make a voiceover calmer without changing the voice: stretch speech (pitch and
+    timbre kept, rubberband) and lengthen the pauses between phrases."""
+    import numpy as np
+    import soundfile as sf
+    tmp = path.with_name("_slow_" + path.name)
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(path), "-af",
+         f"rubberband=tempo={tempo}:formant=preserved:pitchq=quality", str(tmp)])
+    x, sr = sf.read(tmp)
+    tmp.unlink()
+    hop = int(sr * 0.01)
+    rms = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2) + 1e-12) for i in range(0, len(x), hop)])
+    quiet = 20 * np.log10(rms) < thresh_db
+    out, i, n = [], 0, len(quiet)
+    while i < n:
+        j = i
+        while j < n and quiet[j] == quiet[i]:
+            j += 1
+        seg = x[i * hop:j * hop]
+        if quiet[i] and (j - i) * 0.01 >= min_gap and i > 0 and j < n:
+            seg = np.concatenate([seg, np.zeros(int(len(seg) * (pause_mult - 1)), dtype=x.dtype)])
+        out.append(seg)
+        i = j
+    sf.write(path, np.concatenate(out), sr)
+
+
+def cmd_slowvoice(a):
+    """Slow down an existing voiceover (keeps a copy of the original)."""
+    p, cfg = load(a.name)
+    keep = p / "audio" / "before_slow"
+    keep.mkdir(exist_ok=True)
+    for f in sorted((p / "audio").glob("voiceover_*.wav")) + sorted((p / "audio").glob("voiceover.wav")):
+        shutil.copy2(f, keep / f.name)
+        before = probe(f)["duration"]
+        slow_voice(f, float(a.tempo), float(a.pauses))
+        print(f"  {f.name}: {before:.1f}s -> {probe(f)['duration']:.1f}s")
+    tim = p / "build" / "timing.json"
+    if tim.exists():
+        tim.unlink()
+    print(f"next: python3 editor.py time {a.name}")
+
+
 def cmd_myvoice(a):
     """Store a clean sample of the creator's own voice for cloning (voices/me/, gitignored)."""
     src = Path(a.file)
@@ -454,6 +496,7 @@ def voice_mine(a, p, cfg):
         out = audio_dir / f"voiceover_{gi:02d}.wav"
         run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-af", disguise(cfg) + SOFTEN, "-ac", "1", str(out)])
         tmp.unlink()
+        slow_voice(out, float(cfg.get("voice_tempo", 0.88)), float(cfg.get("pause_stretch", 1.7)))
         print(f"  {out.name}: {len(lines)} lines, {probe(out)['duration']:.1f}s")
     print(f"your voice, {total} lines. Next: python3 editor.py time {a.name}")
 
@@ -1139,6 +1182,10 @@ def main():
     vo.add_argument("--voice")
     vo.add_argument("--speed", type=float)
     vo.add_argument("--mine", action="store_true", help="use the creator's own cloned voice")
+    sl = sub.add_parser("slowvoice", help="make an existing voiceover slower and calmer")
+    sl.add_argument("name")
+    sl.add_argument("--tempo", default="0.88", help="speech speed, 1 = unchanged")
+    sl.add_argument("--pauses", default="1.7", help="pause length multiplier")
     mv = sub.add_parser("myvoice", help="store a sample of your own voice for cloning (private)")
     mv.add_argument("file")
     mv.add_argument("--start", type=float, help="seconds into the recording to start from")
@@ -1155,7 +1202,7 @@ def main():
     c = sub.add_parser("compare", help="reference look vs your graded clips")
     c.add_argument("name")
     a = ap.parse_args()
-    {"myvoice": cmd_myvoice, "cleanvoice": cmd_cleanvoice, "voice": cmd_voice, "import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
+    {"slowvoice": cmd_slowvoice, "myvoice": cmd_myvoice, "cleanvoice": cmd_cleanvoice, "voice": cmd_voice, "import": cmd_import, "lines": cmd_lines, "new": cmd_new, "scan": cmd_scan, "tts": cmd_tts, "time": cmd_time,
      "render": cmd_render, "frames": cmd_frames, "compare": cmd_compare}[a.cmd](a)
 
 
