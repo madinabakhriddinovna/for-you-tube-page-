@@ -8,7 +8,7 @@ curtain-window-back.mov:
     out at the lit building across
   light: dark
   mood: quiet, private, a little mysterious
-  best_moments: '0:12-0:24 just dark curtain, still (good for ''complete darkness''); 0:27-0:40 back view looking out of the window. 0:06-0:09 face in the window reflection (OK)'
+  best_moments: 0:12-0:24 just dark curtain, still (good for 'complete darkness'); 0:27-0:40 back view looking out of the window. 0:06-0:09 face in the window reflection (OK)
   tags:
   - night
   - window
@@ -38,7 +38,7 @@ window-silhouette-night.mov:
   shows: 'she walks to the window in the dark, stands in silhouette looking out at the warm-lit building opposite; second half: empty window with the warm lamp-lit building across, still'
   light: dark
   mood: calm, thoughtful, late night
-  best_moments: '0:21-0:41 empty window, warm lights across, very still (great opener / ''it sits in darkness''); 0:31-0:38 silhouette at the window. 0:10-0:15 face in the reflection (OK)'
+  best_moments: 0:21-0:41 empty window, warm lights across, very still (great opener / 'it sits in darkness'); 0:31-0:38 silhouette at the window. 0:10-0:15 face in the reflection (OK)
   tags:
   - night
   - window
@@ -56,7 +56,7 @@ window-reading-silhouette.mov:
   shows: she sits at the window in silhouette reading / looking at something, warm lamp-lit building across; mostly still
   light: dark
   mood: calm, focused, quiet
-  best_moments: '0:00-0:04 empty window; 0:10-0:33 silhouette reading, still. 0:05 and 0:50 face in the reflection (OK)'
+  best_moments: 0:00-0:04 empty window; 0:10-0:33 silhouette reading, still. 0:05 and 0:50 face in the reflection (OK)
   tags:
   - night
   - window
@@ -137,8 +137,8 @@ lamp-laptop-notebook-writing.mov:
     warm lamp with dried roses, plaid sleeve. 60 fps (good for slow motion)'
   light: warm-lamp
   mood: cozy, soft, intimate
-  best_moments: 0:00-0:05 hand on closed laptop by the lamp; 0:11-0:15 lamp + toys, still; 0:23-0:40 writing by the lamp (best warm shot); 0:52-1:02 close writing, pen moving
-  tags:
+  best_moments: 'DON''T use the writing part (0:20-end) from this file: the notebook text is private. Use lamp-laptop-notebook-writing-private.mov. 0:00-0:20 (lamp, laptop) is fine.'
+  tags: &id001
   - night
   - lamp
   - warm
@@ -169,3 +169,15 @@ edit-night-of-creating.mp4:
   - laptop
   - end card
   used_in: []
+lamp-laptop-notebook-writing-private.mov:
+  md5: 4d6e158d18b4be0ebc43a068df3f0e07
+  duration: 69.2
+  size: 1920x1080
+  orientation: horizontal
+  shows: 'same as lamp-laptop-notebook-writing.mov, with the notebook writing softly blurred from 0:20 (creator asked: their journal text must not be readable)'
+  light: warm-lamp
+  mood: cozy, soft, intimate
+  best_moments: 0:00-0:20 lamp + laptop (unchanged); 0:23-0:40 writing by the lamp; 0:52-1:02 close writing (page soft-focus)
+  tags: *id001
+  used_in:
+  - thing-listening

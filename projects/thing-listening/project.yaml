@@ -36,14 +36,14 @@ lines:
     start: 31
 - text: But everything you've ever loved happened because of it.
   shots:
-  - clip: lamp-laptop-notebook-writing.mov
+  - clip: lamp-laptop-notebook-writing-private.mov
     start: 30
 - text: Everything you've feared.
   shots: []
   hold: true
 - text: Everything you remember.
   shots:
-  - clip: lamp-laptop-notebook-writing.mov
+  - clip: lamp-laptop-notebook-writing-private.mov
     start: 52
 - text: It's your brain.
   shots:
@@ -62,7 +62,7 @@ lines:
   tone: slow
 - text: Your eyes catch the light of a lamp.
   shots:
-  - clip: lamp-laptop-notebook-writing.mov
+  - clip: lamp-laptop-notebook-writing-private.mov
     start: 23
 - text: Your ears catch the rain on the window.
   shots:
@@ -81,7 +81,7 @@ lines:
     start: 23
 - text: The warm light.
   shots:
-  - clip: lamp-laptop-notebook-writing.mov
+  - clip: lamp-laptop-notebook-writing-private.mov
     start: 1
 - text: The taste of tea.
   shots: []
@@ -115,7 +115,7 @@ lines:
   hold: true
 - text: I'm someone who wants to understand her own mind.
   shots:
-  - clip: lamp-laptop-notebook-writing.mov
+  - clip: lamp-laptop-notebook-writing-private.mov
     start: 36
 - text: So I'm learning, one chapter at a time.
   shots: []
@@ -145,7 +145,7 @@ lines:
   tone: curious
 - text: Why do we plan, and never start?
   shots:
-  - clip: lamp-laptop-notebook-writing.mov
+  - clip: lamp-laptop-notebook-writing-private.mov
     start: 5
   tone: curious
 - text: Brain science isn't only for doctors.
@@ -161,7 +161,7 @@ lines:
   hold: true
 - text: Your habits.
   shots:
-  - clip: lamp-laptop-notebook-writing.mov
+  - clip: lamp-laptop-notebook-writing-private.mov
     start: 58
 - text: Your ordinary day.
   shots: []
@@ -185,7 +185,7 @@ lines:
     start: 1
 - text: Next time, why you forget your dreams.
   shots:
-  - clip: lamp-laptop-notebook-writing.mov
+  - clip: lamp-laptop-notebook-writing-private.mov
     start: 12
 - text: If this felt familiar, stay a while.
   shots:

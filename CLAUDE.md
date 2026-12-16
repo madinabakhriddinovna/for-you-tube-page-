@@ -120,5 +120,8 @@ Then change the house style and `style.yaml` to match.
 - 2026-12-15, **face:** "Reflections are fine." Their face may show in window/mirror
   reflections; otherwise keep the channel faceless (back views, silhouettes,
   hands). Never talking to camera.
+- 2026-12-16, **private writing:** "Blur it dear plz". Their notebook/journal text and
+  laptop screens with personal text must never be readable: use the `-private`
+  (blurred) clip versions, or blur it with a soft-edged mask.
 - When choosing shots, prefer warm-lit, darker, textured moments (lamps,
   windows at dusk, fabric, wood, plants) over bright flat daylight.
