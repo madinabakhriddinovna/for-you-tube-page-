@@ -120,6 +120,12 @@ Then change the house style and `style.yaml` to match.
   as_spk) is **loudness-sensitive**: always match the RMS to their real recording
   before comparing. Level-matched: stranger 0.81, draft-1 voice 0.91, fixed 0.95.
 
+- 2026-12-17, **voice, after draft 3 ("very fast", "voice also I didn't like"):** the
+  local clone isn't good enough. The creator is trying their **Higgsfield** subscription
+  (voice cloning + TTS) via a Claude agent on another account, with `VOICE_PROMPT.md`.
+  They'll send one file per chapter (`voiceover_01..05`); put them in `audio/`, run
+  `time`, then render. Keep voiceovers **slow** (`slowvoice` if needed).
+
 - 2026-12-15, **reference look** (4 reels in `references/`, a fashion brand's
   films, used for look only): dark, moody, old-world cinematic interiors; deep
   green/teal walls and shadows; warm amber practical lamps; warm skin and rich
