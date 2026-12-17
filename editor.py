@@ -893,6 +893,46 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------------------------------------------------------------- render
+def has_audio(clip):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
+                        "stream=index", "-of", "csv=p=0", str(clip)], capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
+def make_room_sound(shots, seg_frames, seg_dir, cfg):
+    """The clips' own sound, cut exactly like the picture (slowed with it), one track.
+    style.yaml / project.yaml: room_sound: 0 = off, ~0.3-0.6 = quiet room tone under the voice."""
+    lvl = float(cfg.get("room_sound", 0) or 0)
+    if lvl <= 0:
+        return None
+    lib = ROOT / "library" / "library.yaml"
+    libd = (yaml.safe_load(lib.read_text()) or {}) if lib.exists() else {}
+    parts = []
+    for i, (sh, nf) in enumerate(zip(shots, seg_frames)):
+        d = nf / FPS
+        out = seg_dir / f"room{i:03d}.wav"
+        muted = sh.get("sound") is False or (libd.get(sh["clip"].name) or {}).get("sound") is False
+        if not muted and has_audio(sh["clip"]):
+            sp = max(0.5, min(2.0, sh["speed"]))
+            run(["ffmpeg", "-y", "-v", "error", "-ss", f"{sh['start']:.3f}", "-i", str(sh["clip"]),
+                 "-t", f"{d * sp + 0.2:.3f}", "-map", "0:a:0",
+                 "-af", f"aresample=48000,aformat=channel_layouts=stereo,atempo={sp},apad,"
+                        f"atrim=0:{d:.4f},afade=t=in:d=0.04,afade=t=out:st={max(0, d - 0.06):.4f}:d=0.06",
+                 "-ar", "48000", "-ac", "2", str(out)])
+        else:
+            run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                 "-t", f"{d:.4f}", str(out)])
+        parts.append(out)
+    lst = seg_dir / "room.txt"
+    lst.write_text("".join(f"file '{x.name}'\n" for x in parts))
+    room = seg_dir / "room.wav"
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+         # iPhone room tone is ~-50 dB with loud bumps: lift it to a soft bed, cap the bumps
+         "-af", "highpass=f=60,acompressor=threshold=-34dB:ratio=6:attack=5:release=200,"
+                "volume=14dB,alimiter=limit=0.12:level=disabled", str(room)])
+    return room
+
+
 def plan_shots(p, cfg, timing):
     clips = clips_in(p)
     if not clips:
@@ -940,7 +980,8 @@ def plan_shots(p, cfg, timing):
                 start = max(0.0, (cdur - dur) / 2)
             prev = c.name
             shots.append({"clip": c, "start": float(start), "dur": dur,
-                          "speed": float(sh.get("speed", cfg.get("speed", 1.0))), "line": li})
+                          "speed": float(sh.get("speed", cfg.get("speed", 1.0))), "line": li,
+                          "sound": sh.get("sound", True)})
     return shots
 
 
@@ -996,6 +1037,7 @@ def cmd_render(a):
     with ThreadPoolExecutor(max_workers=2) as ex:  # ffmpeg is multi-threaded already
         list(ex.map(cut, jobs))
     stage("shots cut, joining")
+    room = make_room_sound(shots, seg_frames, seg_dir, cfg) if not dissolve else None
     segs = sorted(seg_dir.glob("*.mp4"))
     raw = build / "picture.mp4"
     total = frames_done / FPS
@@ -1059,6 +1101,17 @@ def cmd_render(a):
     else:
         inputs += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
         af.append(f"[{idx}:a]anull[a]")
+        idx += 1
+    if room:  # the clips' own sound (pages, typing, rain) under everything, ducked by the voice
+        inputs += ["-i", str(room)]
+        af[-1] = af[-1].rsplit("[a]", 1)[0] + "[a0]"
+        if vo:
+            af.append(f"[{idx}:a]aresample=48000,volume={float(cfg['room_sound'])}[rm0]")
+            af.append(f"[{vi}:a]aresample=48000,loudnorm=I=-16:TP=-1.5,apad[vk]")
+            af.append("[rm0][vk]sidechaincompress=threshold=0.05:ratio=3:attack=40:release=600[rm]")
+        else:
+            af.append(f"[{idx}:a]aresample=48000,volume={float(cfg['room_sound'])}[rm]")
+        af.append("[a0][rm]amix=inputs=2:duration=first:normalize=0[a]")
     out = p / "out" / (f"{a.name}{'-draft' if a.draft else ''}.mp4")
     out.parent.mkdir(exist_ok=True)
     run(["ffmpeg", "-y", "-v", "error", *inputs,

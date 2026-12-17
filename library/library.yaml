@@ -103,6 +103,7 @@ laptop-typing-closeup.mov:
   - phone-screen-alternative
   used_in: []
 edit-night-of-creating-graded-2.mp4:
+  sound: false   # has its own music baked in: never use its sound
   md5: 30186556f5b99ce221b91a9325ed8bee
   duration: 65.0
   size: 1920x1080
@@ -116,6 +117,7 @@ edit-night-of-creating-graded-2.mp4:
   - duplicate
   used_in: []
 edit-night-of-creating-graded-1.mp4:
+  sound: false   # has its own music baked in: never use its sound
   md5: 494a065f712a49dc8b557cbf573b40d2
   duration: 65.0
   size: 1920x1080
@@ -152,6 +154,7 @@ lamp-laptop-notebook-writing.mov:
   - slow-motion
   used_in: []
 edit-night-of-creating.mp4:
+  sound: false   # has its own music baked in: never use its sound
   md5: bf68a5e46fc65c72f425e38c2d184378
   duration: 65.0
   size: 1920x1080

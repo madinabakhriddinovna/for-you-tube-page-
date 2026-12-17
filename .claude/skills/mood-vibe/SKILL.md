@@ -57,6 +57,35 @@ does nothing, so use it on movement (hair, fabric, walking, pouring).
 - Tempo: slow (60–80 BPM), few instruments, no vocals under a voiceover.
 - Level: 0.12–0.16 under voice. Without a voiceover the music plays at full level.
 
+## Editing rules from research (Dec 2026)
+
+From 3 breakout calm voiceover videos watched with vidIQ (small channels, 2–4x their
+usual views): "A Few Things I Noticed Today" (Tomasz Trzebiatowski, 3 min),
+"Cinematic Eye Syndrome" (Nykole, 17 min), "Are You Living Your Life Or Just Existing
+In It?" (Carly Hampton, 13 min).
+
+- **Hard cuts only.** 95–100% hard cuts in all three. A fade only from black at
+  the start and to black at the end (with about 3 s of music tail and silence).
+- **Shot length 3–8 s on average**; let a reflective line hold 10–15 s on one
+  still shot, and allow a quick 1–2 s detail shot (hands, a page, a lamp) between.
+  For our 3-minute videos: about 25–40 shots.
+- **Match the words literally** where possible: "pouring tea" → pouring tea.
+  Abstract thoughts go over everyday actions (writing, typing, the window).
+- **Leave room.** The voice covers only 30–75% of the video. Pauses of 1–3 s
+  between sentences, filled by the clips' own sound and music. Never fill every second.
+- **Room sound.** Real sound (pages, typing, rain, street) carries the pauses:
+  `room_sound: 1.0` in `style.yaml` keeps each clip's own sound, lifted to a soft
+  bed (about -40 dB) and ducked under the voice. A clip with music baked in gets
+  `sound: false` in `library/library.yaml` (or on the shot in `project.yaml`).
+- **Lead-in.** About 1.5 s of picture and room sound before the first word: pad
+  the start of `voiceover_01` (`adelay=1500`) before running `time`.
+- **Music** low, steady and gentle (piano, ambient, soft guitar): it rises in
+  the pauses and dips under the voice (the sidechain duck does this). No big swells.
+- **Almost no on-screen text.** No chapter title cards (`chapter_titles: false`);
+  chapters live only in the description. Captions, if used: small serif, soft
+  warm colour, static, one phrase at a time (2–6 s).
+- **One look throughout:** warm, soft contrast, a little film grain (`grain: 4`).
+
 ## Check the vibe
 
 After a draft, watch the frame sheet *and* think about the rhythm: do shots

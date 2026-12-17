@@ -55,6 +55,11 @@ check every result by looking at it. Always run from the repo root.
 - `python3 editor.py time <slug>`: check "matched X/Y words" ≈ Y. A low match
   means the yaml lines differ from what was said: fix the lines.
 
+**Before `time`:** give the video a 1.5 s lead-in (picture and room sound before the
+first word): `ffmpeg -i voiceover_01.wav -af adelay=1500:all=1 ...`, keeping the
+original in `audio/before_leadin/`. Pad the last file's end with about 2.5 s of silence
+so the end card has time. Editing rules: see "Editing rules from research" in mood-vibe.
+
 ## 3. Shot plan
 - Long-form is the main format (`format: long`, 1920x1080). Vertical clips get
   cropped hard in 16:9: prefer horizontal footage and tell the creator if a

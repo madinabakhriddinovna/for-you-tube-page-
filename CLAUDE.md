@@ -87,7 +87,8 @@ Then change the house style and `style.yaml` to match.
 - Captions: the **captions** skill. Channel default `serif` (elegant cream serif,
   phrase by phrase, soft fade); `whisper` for personal/diary videos.
 - Vibe: the **mood-vibe** skill. Channel default `old-world`: gentle slow motion,
-  soft dissolves, fades from/to black, quiet slow music.
+  hard cuts, fades only from/to black, quiet slow music, the clips' own room sound
+  in the pauses (see "Editing rules from research" in mood-vibe).
 - Music quiet under voice; no music louder than the voice.
 
 ## Creator preferences (learned)
@@ -140,3 +141,8 @@ Then change the house style and `style.yaml` to match.
   (blurred) clip versions, or blur it with a soft-edged mask.
 - When choosing shots, prefer warm-lit, darker, textured moments (lamps,
   windows at dusk, fabric, wood, plants) over bright flat daylight.
+- 2026-12-17, **editing research** (the creator asked: "research videos in my tone for
+  editing", via vidIQ): 3 breakout calm voiceover videos watched. Rules now in the
+  mood-vibe skill: hard cuts, 3–8 s shots (holds up to 15 s), voice only 30–75% of the
+  time with 1–3 s pauses, the clips' own room sound in the pauses (`room_sound`),
+  a 1.5 s lead-in before the first word, low steady music, no chapter cards on screen.
