@@ -11,8 +11,9 @@ Written for the creator, step by step. The editor agent follows the "For the edi
 3. On the same page, turn **Lock Camera on**, so the phone doesn't jump between lenses
    while you film.
 4. Go back to **Settings → Camera → Formats** and choose **High Efficiency**.
-5. Go to **Settings → Camera → Preserve Settings** and turn on **Exposure Adjustment**,
-   so the darker setting you choose stays between shots.
+5. Go to **Settings → Camera → Preserve Settings** and turn on **Camera Adjustments**
+   (older iPhones call it **Exposure Adjustment**), so the darker setting you choose stays
+   between shots. If it isn't there, skip it and redo the AE/AF lock (Part 3, step 4) each shot.
 6. Turn on **Grid** (Settings → Camera) to keep the phone straight.
 7. For slow motion (water drops, pouring, steam): in **Settings → Camera → Record Slo-mo**,
    choose **1080p at 120 fps**.
