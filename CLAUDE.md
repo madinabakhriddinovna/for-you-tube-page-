@@ -162,3 +162,8 @@ Then change the house style and `style.yaml` to match.
   `FILMING_GUIDE.md` (4K 30, HDR off, warm 2700K lamps, AE/AF lock at about -0.7, Slo-mo for drops).
   Old clips are HLG HDR 1080p. Editing to add: "sound moments" (voice pauses, the clip's
   own sound raised), J-cuts, slow-motion detail shots.
+- 2026-12-18, **show yourself, not just hands:** "I have to show myself also… not only my back
+  side, from the right or from the left also works." Each moment gets a wide (her in the room),
+  a medium (shoulders down) and a close (detail); cut wide → medium → close. Side views are fine
+  when the face stays hidden: framed from the neck down, a silhouette against the light, or
+  head down, filmed a bit from behind the side.
