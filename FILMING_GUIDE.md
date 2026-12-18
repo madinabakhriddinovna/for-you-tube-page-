@@ -60,3 +60,13 @@ Written for the creator, step by step. The editor agent follows the "For the edi
   the cut (J-cut).
 - 4K clips are scaled to 1080p; crop into details when it helps.
 - Lock in `style.yaml` once SDR clips arrive: the grade from the HDR clips may need retuning.
+
+## Shot list: morning routine video (agreed 2026-12-18)
+
+One story, in order. Scene 1 waking up: alarm (hand, pillow) · lamp turns on in the dark ·
+slippers (feet) · bedroom door opens, back view. Scene 2 sink: water from the tap, Slo-mo + normal,
+no mirror. Scene 3 coffee: hands making it · steam. Scene 4 yogurt bowl: berries rinsed (Slo-mo +
+normal) · Greek yogurt spooned into a dark bowl · raspberries/blueberries dropped one by one (Slo-mo +
+normal, the hero shot) · top-down with honey. Scene 5 desk: walks in with coffee and bowl, sits (back
+view) · typing on a blank page · ending: sits quietly, eats/sips, 20 s.
+The creator has an extra video light: warmest setting, 20-30%, from the side or bounced, never frontal.
