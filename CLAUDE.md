@@ -157,3 +157,8 @@ Then change the house style and `style.yaml` to match.
   want the bullet points." The creator will send photos of their room; turn them into
   exact shots for that room, written as numbered steps in plain sentences (where to put
   the phone, what to do, how long), not short bullet lists.
+- 2026-12-18, **"really professional, cinematic, not simple editing"**, with a background
+  voice, and **sound details are crucial** ("the dropping water drops"). Filming setup is in
+  `FILMING_GUIDE.md` (4K 30, HDR off, warm 2700K lamps, AE/AF lock at about -0.7, Slo-mo for drops).
+  Old clips are HLG HDR 1080p. Editing to add: "sound moments" (voice pauses, the clip's
+  own sound raised), J-cuts, slow-motion detail shots.
