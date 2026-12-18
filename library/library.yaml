@@ -85,6 +85,7 @@ desk-laptop-wide.mov:
   - routine
   used_in: []
 laptop-typing-closeup.mov:
+  private: true   # chat list with personal topics readable at the top-left at full size: DON'T use until the screen is blurred
   md5: 08d68cb652003e6e56e4d68fbea8c54b
   duration: 161.9
   size: 1920x1080
@@ -184,3 +185,14 @@ lamp-laptop-notebook-writing-private.mov:
   tags: *id001
   used_in:
   - thing-listening
+lamp-roses-crop.mov:
+  duration: 13.0
+  size: 1920x1080
+  orientation: horizontal
+  shows: close-up of the glowing night lamp and dried roses on the dark desk (cropped from lamp-laptop-notebook-writing-private.mov 0:22-0:35, so the notebook is out of frame)
+  light: warm, dark
+  mood: soft, intimate, still
+  best_moments: all of it
+  made_from: lamp-laptop-notebook-writing-private.mov (crop=860:484:190:90)
+  tags: [lamp, roses, texture, night, still]
+  used_in: [thing-listening]

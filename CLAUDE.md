@@ -146,3 +146,10 @@ Then change the house style and `style.yaml` to match.
   mood-vibe skill: hard cuts, 3–8 s shots (holds up to 15 s), voice only 30–75% of the
   time with 1–3 s pauses, the clips' own room sound in the pauses (`room_sound`),
   a 1.5 s lead-in before the first word, low steady music, no chapter cards on screen.
+- 2026-12-18, **draft 4: "everything is messy".** Cause: 32 shots ping-ponging between the
+  same 6 places every 3–5 s, plus blurred-page writing shots and an old edit mixed in.
+  Fix: **few long takes** (about 15 for 3 min, 7–17 s each), each chapter stays in one or
+  two places, never jump back and forth; skip any shot that is mostly blur. With little
+  footage, use each clean moment once rather than chopping it up.
+  `laptop-typing-closeup.mov` shows the creator's private chat list: never use it unblurred.
+  New footage is needed for future videos (shot list given to the creator).
