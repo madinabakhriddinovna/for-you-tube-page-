@@ -153,3 +153,7 @@ Then change the house style and `style.yaml` to match.
   footage, use each clean moment once rather than chopping it up.
   `laptop-typing-closeup.mov` shows the creator's private chat list: never use it unblurred.
   New footage is needed for future videos (shot list given to the creator).
+- 2026-12-18, **how to give filming ideas:** "give me the exact ideas, step by step… I don't
+  want the bullet points." The creator will send photos of their room; turn them into
+  exact shots for that room, written as numbered steps in plain sentences (where to put
+  the phone, what to do, how long), not short bullet lists.
