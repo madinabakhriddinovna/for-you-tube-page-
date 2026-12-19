@@ -18,3 +18,4 @@ library/thumbs/
 projects/_*/
 # the creator's own voice sample and any voice models: private, never in git
 voices/
+library/incoming/
