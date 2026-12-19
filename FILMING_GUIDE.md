@@ -78,3 +78,9 @@ from above · berries dried on a white napkin (above, side, close) · strawberri
 (close, Slo-mo + normal) · from above · leaving through the door into a warm-lit hallway.
 Still to film: the desk part (globe lights on the mirror, Pooh lamp left out, bowl on the black desk,
 laptop with a blank page, notes without readable words, quiet ending).
+Desk part, night of 2026-12-19: done Shot 1 (little house turns on), Shot 2 (bringing the plate, wide
+from the left side so the mirror doesn't show the face), Shot 3 (plate close-up, house + globe lights
+behind). Light setup that worked: globe lights on the mirror, the one light-up house, the Pooh lamp
+hidden behind the teddy facing the curtain, video light ~50% bounced (not where the mirror sees it).
+Still to film: 4 sitting down (wide, left side), 5 laptop over the shoulder (blank page), 6 typing close,
+7 notes (no readable words), 8 pen close, 9 a spoonful, 10 quiet ending, 11 lights off.
