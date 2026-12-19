@@ -1119,7 +1119,7 @@ def cmd_render(a):
     shutil.rmtree(seg_dir, ignore_errors=True)
     seg_dir.mkdir(parents=True)
     # final encode: careful; in-between files: fast but near-lossless (they're re-encoded)
-    preset = ["-preset", "ultrafast", "-crf", "28"] if a.draft else ["-preset", "medium", "-crf", "20"]
+    preset = ["-preset", "ultrafast", "-crf", "28"] if a.draft else ["-preset", "medium", "-b:v", "14M", "-maxrate", "20M", "-bufsize", "28M", "-profile:v", "high"]
     inter = ["-preset", "ultrafast", "-crf", "26"] if a.draft else ["-preset", "veryfast", "-crf", "12"]
     import time as _t
     t_start = _t.time()

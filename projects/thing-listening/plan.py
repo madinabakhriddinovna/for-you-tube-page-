@@ -40,7 +40,7 @@ G = [
     (3, [("IMG_5593.MOV", 10.5, 15.5, dict(fx="push 0.05")),                              # wide: she walks in
          ("IMG_5595.MOV", 2.0, 5.0, dict(fx="left 0.04"))]),
     (4, [("IMG_5590.MOV", 19.0, 24.0, dict(fx="push 0.07", fade_out=0.9))]),              # candles dip to dark
-    (5, [("IMG_5589.MOV", 19.0, 23.0, dict(crop=[0.22, 0.28, 0.36], fx="push 0.05", fade_in=0.5))]),  # macro flame
+    (5, [("IMG_5589.MOV", 19.0, 23.0, dict(crop=[0.2, 0.1, 0.36], fx="push 0.05", fade_in=0.5))]),  # macro flame
     (6, [("IMG_5598.MOV", 4.0, 8.0, dict(fx="breathe", gain=0.25))]),                     # sound fades away
     (7, [("IMG_5599.MOV", 3.5, 8.3, dict(fx="right 0.03"))]),                             # loved
     (8, [("IMG_5603.MOV", 27.0, 29.6, dict(gain=2, fx="push 0.04"))]),                    # feared
@@ -61,7 +61,7 @@ G = [
     (22, [("IMG_5606.MOV", 23.0, 28.5, dict(fx="push 0.06", fade_out=0.6))]),             # never stop to ask
     (23, [("IMG_5611.MOV", 2.5, 7.0, dict(fade_in=0.6, fx="push 0.03")),                  # Hi, I'm Madina
           ("IMG_5611.MOV", 11.0, 15.0, dict(fx="right 0.03")),
-          ("IMG_5614.MOV", 42.0, 46.5, dict(crop=[0.15, 0.5, 0.5], gain=1.5, fx="push 0.03")),  # label cropped out
+          ("IMG_5614.MOV", 42.0, 46.5, dict(crop=[0.26, 0.56, 0.42], gain=1.5, fx="push 0.03")),  # label cropped out
           ("IMG_5616.MOV", 3.0, 6.2, dict(speed=0.6, fx="push 0.04")),                    # blueberry, slow-mo
           ("IMG_5616.MOV", 40.5, 44.5, dict(fx="left 0.03")),
           ("IMG_5617.MOV", 3.0, 7.5, dict(fx="push 0.03")),
@@ -80,7 +80,7 @@ G = [
           ("IMG_5628.MOV", 3.6, 8.6, dict(fx="breathe"))]),
     (41, [("IMG_5631-crop.mov", 0.0, 3.6, dict(fx="push 0.04"))]),                        # where it begins
     (42, [("IMG_5590.MOV", 19.0, 24.5, dict(fx="push 0.06"))]),                           # start with tonight
-    (43, [("IMG_5589.MOV", 19.5, 23.0, dict(crop=[0.22, 0.28, 0.36], fx="push 0.05", fade_out=1.0))]),  # close your eyes
+    (43, [("IMG_5589.MOV", 19.5, 23.0, dict(crop=[0.2, 0.1, 0.36], fx="push 0.05", fade_out=1.0))]),  # close your eyes
     (44, [("IMG_5593.MOV", 1.0, 5.5, dict(fade_in=0.8, fx="push 0.05"))]),                # next time
     (45, [("IMG_5630.MOV", 23.0, 28.0, dict(fx="push 0.04", fade_out=0.8))]),             # stay a while
 ]
