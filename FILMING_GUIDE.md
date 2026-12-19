@@ -70,3 +70,11 @@ normal) · Greek yogurt spooned into a dark bowl · raspberries/blueberries drop
 normal, the hero shot) · top-down with honey. Scene 5 desk: walks in with coffee and bowl, sits (back
 view) · typing on a blank page · ending: sits quietly, eats/sips, 20 s.
 The creator has an extra video light: warmest setting, 20-30%, from the side or bounced, never frontal.
+
+## Filmed so far (night of 2026-12-18/19, kitchen, 4K 30, candles + globe lights)
+Lighting the two green candles (lace sleeve, match) · wide from behind at the sink · washing
+from above · berries dried on a white napkin (above, side, close) · strawberries onto a white plate
+(low side, lights on the right) · Greek yogurt spooned onto the plate · berries onto the yogurt
+(close, Slo-mo + normal) · from above · leaving through the door into a warm-lit hallway.
+Still to film: the desk part (globe lights on the mirror, Pooh lamp left out, bowl on the black desk,
+laptop with a blank page, notes without readable words, quiet ending).
