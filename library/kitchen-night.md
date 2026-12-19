@@ -2,7 +2,7 @@
 
 Raw files: `library/incoming/kitchen-night/` (not in git; downloaded from the creator's Drive).
 All 4K SDR (HDR off) unless noted. Times are seconds into the clip.
-**Face check:** face visible = never use that part (cut or blur).
+**Face check:** a brief glimpse (1–2 s) is OK per the creator; never a long or lingering shot of the face.
 
 | Clip | Len | What | Use / avoid |
 |---|---|---|---|

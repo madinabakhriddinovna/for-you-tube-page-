@@ -171,3 +171,6 @@ Then change the house style and `style.yaml` to match.
   they redid the shot. Never put the camera straight behind them facing a mirror; film at an
   angle (from the side) so the mirror shows the room, not their face. In the edit, check every
   mirror/window shot and cut or blur any moment where the face is recognisable.
+- 2026-12-19, **face, updated:** about brief face moments in the mirror (IMG_5624/5627/5629):
+  "that's also ok, if it's not too much and long." A short glimpse (about 1–2 s, in a mirror or
+  passing by) may stay; never a long or lingering shot of the face, never talking to camera.
