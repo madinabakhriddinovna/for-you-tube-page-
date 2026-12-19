@@ -33,6 +33,7 @@ lines:
   shots:
   - clip: IMG_5593.MOV
     start: 0
+  caption: false
 - text: It has never seen light.
   tone: quiet
   hold: true
@@ -49,6 +50,7 @@ lines:
 - text: It's your brain.
   tone: slow
   hold: true
+  caption: false
 - text: And most of us know more about our phones than about it.
   shots:
   - clip: IMG_5603.MOV
@@ -114,6 +116,7 @@ lines:
 - text: Why do we dream?
   tone: curious
   hold: true
+  caption: false
 - text: Why can't we forget some people?
   tone: curious
   hold: true
@@ -160,3 +163,353 @@ lines:
   shots:
   - clip: edit-night-of-creating.mp4
     start: 59.7
+edit:
+- clip: IMG_5590.MOV
+  in: 2.6
+  out: 6.536
+  gain: 3
+  fade_in: 1.0
+  fx: push 0.04
+- clip: IMG_5590.MOV
+  in: 7.0
+  out: 10.444
+  gain: 2
+  fx: push 0.06
+- clip: IMG_5593.MOV
+  in: 10.5
+  out: 15.4
+  fx: push 0.05
+- clip: IMG_5595.MOV
+  in: 2.0
+  out: 4.94
+  fx: left 0.04
+- clip: IMG_5590.MOV
+  in: 19.0
+  out: 23.7
+  fx: push 0.07
+  fade_out: 0.9
+- clip: IMG_5589.MOV
+  in: 19.0
+  out: 22.4
+  crop:
+  - 0.22
+  - 0.28
+  - 0.36
+  fx: push 0.05
+  fade_in: 0.5
+- clip: IMG_5598.MOV
+  in: 4.0
+  out: 7.52
+  fx: breathe
+  gain: 0.25
+- clip: IMG_5599.MOV
+  in: 3.5
+  out: 8.34
+  fx: right 0.03
+- clip: IMG_5603.MOV
+  in: 27.0
+  out: 29.34
+  gain: 2
+  fx: push 0.04
+- clip: IMG_5605.MOV
+  in: 10.6
+  out: 12.844
+  speed: 0.6
+  gain: 1.5
+  fx: push 0.05
+- clip: IMG_5593.MOV
+  in: 1.0
+  out: 3.96
+  crop:
+  - 0.12
+  - 0.12
+  - 0.6
+  fx: push 0.07
+- clip: IMG_5599.MOV
+  in: 18.5
+  out: 23.34
+  gain: 1.5
+  fx: left 0.03
+- clip: IMG_5604.mov
+  in: 131.0
+  out: 136.02
+  gain: 2
+  fx: push 0.05
+- clip: IMG_5625.MOV
+  in: 12.0
+  out: 15.5
+  gain: 2
+  fx: push 0.04
+- clip: IMG_5605.MOV
+  in: 20.0
+  out: 23.18
+  gain: 2.5
+  fx: right 0.03
+- clip: IMG_5603.MOV
+  in: 40.0
+  out: 43.54
+  gain: 1.5
+  fx: push 0.04
+- clip: IMG_5606.MOV
+  in: 0.0
+  out: 1.638
+  fx: right 0.05
+- clip: IMG_5611.MOV
+  in: 0.0
+  out: 2.002
+  fx: push 0.05
+- clip: IMG_5606.MOV
+  in: 43.5
+  out: 48.52
+  fx: pull 0.14
+- clip: IMG_5594.MOV
+  in: 0.0
+  out: 2.52
+  fx: push 0.05
+- clip: IMG_5630.MOV
+  in: 15.5
+  out: 17.92
+  fx: push 0.04
+- clip: IMG_5594.MOV
+  in: 9.0
+  out: 12.9
+  fx: breathe
+- clip: IMG_5603.MOV
+  in: 9.0
+  out: 11.76
+  gain: 1.5
+- clip: IMG_5606.MOV
+  in: 23.0
+  out: 27.86
+  fx: push 0.06
+  fade_out: 0.6
+- clip: IMG_5611.MOV
+  in: 2.5
+  out: 6.53
+  fade_in: 0.6
+  fx: push 0.03
+- clip: IMG_5611.MOV
+  in: 11.0
+  out: 14.582
+  fx: right 0.03
+- clip: IMG_5614.MOV
+  in: 42.0
+  out: 46.03
+  crop:
+  - 0.15
+  - 0.5
+  - 0.5
+  gain: 1.5
+  fx: push 0.03
+- clip: IMG_5616.MOV
+  in: 3.0
+  out: 5.866
+  speed: 0.6
+  fx: push 0.04
+- clip: IMG_5616.MOV
+  in: 40.5
+  out: 44.082
+  fx: left 0.03
+- clip: IMG_5617.MOV
+  in: 3.0
+  out: 7.03
+  fx: push 0.03
+- clip: IMG_5619.MOV
+  in: 2.5
+  out: 9.128
+  gain: 1.5
+  fade_out: 0.6
+- clip: IMG_5629.MOV
+  in: 0.5
+  out: 5.0
+  fade_in: 0.6
+  fx: push 0.03
+- clip: IMG_5625.MOV
+  in: 12.4
+  out: 15.58
+  gain: 2
+  fx: push 0.05
+- clip: IMG_5625.MOV
+  in: 19.0
+  out: 22.48
+  gain: 2
+  fx: left 0.03
+- clip: IMG_5627.MOV
+  in: 2.5
+  out: 6.7
+  fx: push 0.04
+- clip: IMG_5631-crop.mov
+  in: 9.5
+  out: 13.7
+  gain: 1.5
+  fx: push 0.03
+- clip: IMG_5630.MOV
+  in: 0.0
+  out: 3.02
+  fx: push 0.05
+- clip: IMG_5630.MOV
+  in: 9.5
+  out: 12.5
+  fx: right 0.03
+- clip: IMG_5630.MOV
+  in: 15.5
+  out: 17.8
+- clip: IMG_5630.MOV
+  in: 19.5
+  out: 22.4
+  fx: push 0.03
+- clip: IMG_5628.MOV
+  in: 0.5
+  out: 3.48
+  fx: pull 0.06
+- clip: IMG_5625.MOV
+  in: 26.0
+  out: 29.695
+  fx: push 0.05
+- clip: IMG_5628.MOV
+  in: 3.6
+  out: 7.705
+  fx: breathe
+- clip: IMG_5631-crop.mov
+  in: 0.0
+  out: 3.56
+  fx: push 0.04
+- clip: IMG_5590.MOV
+  in: 19.0
+  out: 24.26
+  fx: push 0.06
+- clip: IMG_5589.MOV
+  in: 19.5
+  out: 23.8
+  crop:
+  - 0.22
+  - 0.28
+  - 0.36
+  fx: push 0.05
+  fade_out: 1.0
+- clip: IMG_5593.MOV
+  in: 1.0
+  out: 6.06
+  fade_in: 0.8
+  fx: push 0.05
+- clip: IMG_5630.MOV
+  in: 23.0
+  out: 28.72
+  fx: push 0.04
+  fade_out: 0.8
+- clip: endcard.mp4
+  in: 0.0
+  out: 20.0
+  fade_in: 0.8
+  sound: false
+voice_offset: 0.0
+letterbox: 2.39
+glow: 0.25
+pauses:
+  3: 0.8
+  5: 1.0
+  10: 1.2
+  11: 0.8
+  13: 2.0
+  21: 0.8
+  23: 1.2
+  30: 1.0
+  32: 0.6
+  33: 0.6
+  34: 0.6
+  35: 0.6
+  41: 1.0
+  44: 0.8
+  45: 0.6
+keywords:
+- text: 1.4 KG
+  at: 7.57
+  dur: 2.8
+- text: COMPLETE DARKNESS
+  at: 15.41
+  dur: 2.8
+- text: IT'S YOUR BRAIN.
+  at: 37.95
+  dur: 3.4
+- text: WHY DO WE DREAM?
+  at: 121.27
+  dur: 2.8
+sfx:
+- file: drone.wav
+  at: 0.0
+  gain: -15
+- file: shimmer.wav
+  at: 7.57
+  gain: -24
+- file: shimmer.wav
+  at: 15.41
+  gain: -24
+- file: shimmer.wav
+  at: 37.95
+  gain: -24
+- file: shimmer.wav
+  at: 121.27
+  gain: -24
+- file: boom.wav
+  at: 7.52
+  gain: -20
+- file: riser.wav
+  at: 34.4
+  gain: -15
+- file: boom.wav
+  at: 37.8
+  gain: -7
+- file: piano.wav
+  at: 48.82
+  gain: -13
+- file: ping.wav
+  at: 62.44
+  gain: -17
+- file: ping.wav
+  at: 63.14
+  gain: -22
+- file: swell.wav
+  at: 80.96
+  gain: -18
+- file: whoosh.wav
+  at: 85.26
+  gain: -16
+- file: boom.wav
+  at: 116.62
+  gain: -20
+- file: whoosh.wav
+  at: 115.92
+  gain: -18
+- file: piano.wav
+  at: 150.68
+  gain: -16
+- file: whoosh.wav
+  at: 161.14
+  gain: -20
+- file: boom.wav
+  at: 171.3
+  gain: -21
+- file: drone.wav
+  at: 180.04
+  gain: -20
+music_dips:
+- - 6.42
+  - 7.82
+  - 0.0
+- - 23.36
+  - 26.88
+  - 0.15
+- - 36.5
+  - 40.46
+  - 0.0
+- - 48.62
+  - 50.62
+  - 0.12
+letterbox_ranges:
+- - 0
+  - 45.56
+- - 161.7
+  - 202.04
+caption_size: 1.3
+caption_shade: 0.35
+loudness: -14

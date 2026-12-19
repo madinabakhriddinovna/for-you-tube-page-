@@ -174,3 +174,14 @@ Then change the house style and `style.yaml` to match.
 - 2026-12-19, **face, updated:** about brief face moments in the mirror (IMG_5624/5627/5629):
   "that's also ok, if it's not too much and long." A short glimpse (about 1–2 s, in a mirror or
   passing by) may stay; never a long or lingering shot of the face, never talking to camera.
+- 2026-12-19, **"Editing is horrible… you put just shots together, not analyzed, didn't cut the extra
+  shots, no video effects, nothing professional."** Then the creator sent **`EDITOR_BRIEF.md`**: follow it
+  for every video (it overrides older pacing notes above where they disagree). In short: analyse every
+  clip second by second first; build a timeline (`edit:` in project.yaml, made by the project's
+  `plan.py`) in story order, cut on the word, 3-5 s shots (6-8 s only for calm beats), eased motion on
+  every shot (push/pull/drift/breathe), 1 designed pause per 15-20 s (`pauses:`), biggest pause + hit on
+  the reveal, keyword titles 3-6 times (`keywords:`), bigger subtitles that never fade out, sound design
+  (`sfx:` from `library/sfx/`, music dips), stereo -14 LUFS, 1080p or 4K export, a 20 s end card,
+  no faces/brand labels/clumsy hands, and a self-review (frame every 2 s + every cut, loudness) before
+  delivering MP4 + SRT + change log. Show the EDL (`EDL.md`) with the draft.
+

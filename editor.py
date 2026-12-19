@@ -849,6 +849,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Chap,Cormorant Garamond Medium,{round((92 if short else 74) * float(cfg.get("chapter_title_size", 1.0)))},&H00C8DBEA,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,{10 if short else 8},0,1,0,2,5,90,90,0,1
+Style: Key,Cormorant Garamond Medium,{round(132 * float(cfg.get("keyword_size", 1.0)))},&H00C8DBEA,&H00FFFFFF,&H00000000,&H70000000,0,0,0,0,100,100,6,0,1,0,3,5,90,90,0,1
 Style: Cap,{st["font"]},{size},{st["colour"]},&H00FFFFFF,&H00000000,{st["back"]},0,{st.get("italic", 0)},0,0,100,100,{st["spacing"]},0,1,{st.get("outline", 0)},{st["shadow"]},2,90,90,{margin_v},1
 
 [Events]
@@ -859,7 +860,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     cs = {"upper": str.upper, "lower": str.lower}.get(case, lambda s: s)
     fade = "{\\fad(%d,%d)}" % (st["fade"], st["fade"]) if st["fade"] else ""
     ev = []
+    cl = cfg.get("lines") or []
     for li, line in enumerate(timing["lines"]):
+        if li < len(cl) and cl[li].get("caption") is False:  # a keyword title says it instead
+            continue
         nxt = timing["lines"][li + 1]["start"] if li + 1 < len(timing["lines"]) else timing["total"]
         line_end = min(line["end"] + 0.35, nxt)
         if cfg["captions"] == "lines" and not word_mode:  # whole line at once
@@ -881,8 +885,22 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                          for j, x in enumerate(ch)]
                 pop = "{\\fscx92\\fscy92\\t(0,80,\\fscx100\\fscy100)}" if wi == 0 else ""
                 ev.append((s0, e, pop + " ".join(parts)))
+    if fade and not word_mode:  # fade only into/out of silence: back-to-back phrases never dip
+        fd = int(cfg.get("caption_fade_ms", 200))
+        ev2 = []
+        for k, (s0, e, t) in enumerate(ev):
+            t = t.replace(fade, "")
+            fi = fd if k == 0 or s0 - ev[k - 1][1] > 0.05 else 0
+            fo = fd if k == len(ev) - 1 or ev[k + 1][0] - e > 0.05 else 0
+            ev2.append((s0, e, ("{\\fad(%d,%d)}" % (fi, fo) if fi or fo else "") + t))
+        ev = ev2
     body = "".join(f"Dialogue: 0,{ass_time(s0)},{ass_time(e)},Cap,,0,0,0,,{t}\n"
                    for s0, e, t in ev if e > s0)
+    for kw in cfg.get("keywords") or []:  # big centred keyword titles, slow letter-spacing drift
+        k0, k1 = float(kw["at"]), float(kw["at"]) + float(kw.get("dur", 2.6))
+        ms = int((k1 - k0) * 1000)
+        body += (f"Dialogue: 2,{ass_time(k0)},{ass_time(k1)},Key,,0,0,0,,"
+                 f"{{\\fad(450,600)\\fsp6\\t(0,{ms},\\fsp18)}}{esc(kw['text'])}\n")
     if cfg.get("chapter_titles", True) and cfg.get("lines"):
         for k, (name, t0) in enumerate(chapter_list(cfg, timing)):
             if k == 0:  # no title card over the opening
@@ -917,7 +935,7 @@ def make_room_sound(shots, seg_frames, seg_dir, cfg):
             run(["ffmpeg", "-y", "-v", "error", "-ss", f"{sh['start']:.3f}", "-i", str(sh["clip"]),
                  "-t", f"{d * sp + 0.2:.3f}", "-map", "0:a:0",
                  "-af", f"aresample=48000,aformat=channel_layouts=stereo,atempo={sp},apad,"
-                        f"atrim=0:{d:.4f},afade=t=in:d=0.04,afade=t=out:st={max(0, d - 0.06):.4f}:d=0.06",
+                        f"atrim=0:{d:.4f},volume={sh.get('gain', 1.0)},afade=t=in:d=0.04,afade=t=out:st={max(0, d - 0.06):.4f}:d=0.06",
                  "-ar", "48000", "-ac", "2", str(out)])
         else:
             run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
@@ -933,7 +951,113 @@ def make_room_sound(shots, seg_frames, seg_dir, cfg):
     return room
 
 
+def plan_edit(p, cfg, timing):
+    """Timeline mode: project.yaml `edit:` is the picture in screen order, each shot
+    trimmed by hand: {clip, in, out, speed, fx, gain, fade_in, fade_out}. The voice and
+    captions run on top; the cuts follow the action, not the sentences."""
+    shots, dsp = [], float(cfg.get("edit_speed", 1.0))
+    for k, sh in enumerate(cfg["edit"]):
+        c = p / "clips" / sh["clip"]
+        if not c.exists():
+            c = ROOT / "library" / "clips" / sh["clip"]
+        if not c.exists():
+            sys.exit(f"edit shot {k+1}: clip not found: {sh['clip']}")
+        sp = float(sh.get("speed", dsp))
+        a, b = float(sh["in"]), float(sh["out"])
+        shots.append({"clip": c, "start": a, "dur": (b - a) / sp, "speed": sp, "line": k,
+                      "sound": sh.get("sound", True), "fx": sh.get("fx"), "crop": sh.get("crop"),
+                      "gain": float(sh.get("gain", 1.0)),
+                      "fade_in": float(sh.get("fade_in", 0)), "fade_out": float(sh.get("fade_out", 0))})
+    short = timing["total"] - sum(x["dur"] for x in shots)
+    if short > 0:
+        shots[-1]["dur"] += short
+    return shots
+
+
+def shot_fx(sh, W, H, D):
+    """Camera moves on a shot: 'push [amt]' slow zoom in, 'pull [amt]' zoom out,
+    'left'/'right [amt]' slow sideways drift. Returns a filter chain (or '')."""
+    fx = (sh.get("fx") or "").split()
+    if not fx:
+        return ""
+    kind, amt = fx[0], float(fx[1]) if len(fx) > 1 else 0.07
+    n = max(1, round(D * FPS))
+    ease = f"(1-cos(PI*min(on/{n},1)))/2"          # ease in and out, never linear
+    zp = (f"scale={2*W}:{2*H}:flags=bicubic,fps={FPS},zoompan=d=1:s={W}x{H}:fps={FPS}:")
+    if kind in ("push", "pull"):  # zoompan on a double-size frame: sub-pixel smooth
+        z = f"1+{amt}*{ease}" if kind == "push" else f"1+{amt}*(1-{ease})"
+        return zp + f"z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+    if kind in ("left", "right"):  # slow sideways drift at a slight zoom
+        sgn = "-" if kind == "left" else "+"
+        return (zp + f"z='{1 + amt}':x='(iw-iw/zoom)/2 {sgn} (iw-iw/zoom)/2*(2*{ease}-1)':"
+                f"y='ih/2-(ih/zoom/2)'")
+    if kind == "breathe":  # tiny organic float on a still tripod shot
+        return (zp + f"z='1.02+0.004*sin(on/{FPS}*0.9)':x='iw/2-(iw/zoom/2)+iw*0.002*sin(on/{FPS}*0.6)':"
+                f"y='ih/2-(ih/zoom/2)+ih*0.002*sin(on/{FPS}*0.75)'")
+    return ""
+
+
+def shift_timing(timing, off):
+    """Start the voice (and captions) `off` seconds later: a cold open with no voice."""
+    import copy
+    t = copy.deepcopy(timing)
+    for l in t["lines"]:
+        l["start"] += off
+        l["end"] += off
+        for w in l.get("words", []):
+            w["s"] += off
+            w["e"] += off
+    t["total"] += off
+    return t
+
+
+def paced_timing(timing, pauses, off=0.0):
+    """Timing after designed pauses: `pauses` = {line number (1-based): seconds of
+    silence before that line}; `off` = silence before the first word (cold open)."""
+    import copy
+    t = copy.deepcopy(timing)
+    for i, l in enumerate(t["lines"]):
+        add = off + sum(v for k, v in pauses.items() if k <= i + 1)
+        l["start"] += add
+        l["end"] += add
+        for w in l.get("words", []):
+            w["s"] += add
+            w["e"] += add
+    t["total"] += off + sum(pauses.values())
+    return t
+
+
+def make_paced_voice(vo, timing, pauses, off, out):
+    """Insert the silences of paced_timing() into the voiceover (cut between sentences)."""
+    import numpy as np, wave
+    sr = 48000
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(vo), "-ac", "1", "-ar", str(sr),
+                          "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32)
+    L = timing["lines"]
+    cuts = []
+    for n, sec in sorted(pauses.items()):
+        i = n - 1
+        if 0 < i < len(L):
+            cuts.append(((L[i - 1]["end"] + L[i]["start"]) / 2, sec))
+        elif i == 0:
+            off += sec
+    parts, pos = [np.zeros(int(off * sr), np.float32)], 0
+    for c, sec in cuts:
+        ci = int(c * sr)
+        parts += [x[pos:ci], np.zeros(int(sec * sr), np.float32)]
+        pos = ci
+    parts.append(x[pos:])
+    y = np.clip(np.concatenate(parts), -1, 1)
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((y * 32767).astype(np.int16).tobytes())
+    return out
+
+
 def plan_shots(p, cfg, timing):
+    if cfg.get("edit"):
+        return plan_edit(p, cfg, timing)
     clips = clips_in(p)
     if not clips:
         sys.exit(f"no clips in {p/'clips'}")
@@ -1002,6 +1126,15 @@ def cmd_render(a):
     def stage(name):
         print(f"[{_t.time() - t_start:6.0f}s] {name}", flush=True)
     timing = get_timing(p, cfg)
+    voff = float(cfg.get("voice_offset", 0) or 0)
+    pauses = {int(k): float(v) for k, v in (cfg.get("pauses") or {}).items()}
+    paced_vo = None
+    if voff or pauses:  # designed pauses + cold open, baked into a paced voiceover
+        vo0 = find_audio(p, cfg, "voiceover")
+        if vo0:
+            paced_vo = make_paced_voice(vo0, timing, pauses, voff, build / "voice_paced.wav")
+        timing = paced_timing(timing, pauses, voff)
+        voff = 0.0
     stage("timing ready")
     shots = plan_shots(p, cfg, timing)
 
@@ -1021,9 +1154,24 @@ def cmd_render(a):
         dur = (nframes + tail) / FPS
         sp = sh["speed"]
         gf = clip_grade(sh["clip"], cfg, p)  # builds/caches the clip's LUT (sequential)
-        vf = (f"setpts=PTS/{sp},scale={W}:{H}:force_original_aspect_ratio=increase,"
-              f"crop={W}:{H},{gf + ',' if gf else ''}fps={FPS},setsar=1,format=yuv420p,"
-              f"tpad=stop_mode=clone:stop_duration={dur:.3f}")
+        D = nframes / FPS
+        mv = shot_fx(sh, W, H, D)
+        fades = ""
+        if sh.get("fade_in"):
+            fades += f",fade=t=in:st=0:d={sh['fade_in']}"
+        if sh.get("fade_out"):
+            fades += f",fade=t=out:st={max(0, D - sh['fade_out']):.3f}:d={sh['fade_out']}"
+        pre = ""
+        if sh.get("crop"):  # reframe: [x, y, width] as fractions of the frame (keeps the aspect)
+            cx, cy, cw = sh["crop"]
+            pre = f"crop=iw*{cw}:ih*{cw}:iw*{cx}:ih*{cy},"
+        if sp < 0.8:  # real slow motion: optical-flow in-between frames
+            base = (f"{pre}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                    f"minterpolate=fps={FPS / sp:.3f}:mi_mode=mci:mc_mode=aobmc:vsbmc=1,setpts=PTS/{sp},")
+        else:
+            base = f"setpts=PTS/{sp},{pre}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+        vf = (f"{base}{mv + ',' if mv else ''}{gf + ',' if gf else ''}fps={FPS},setsar=1,"
+              f"format=yuv420p,tpad=stop_mode=clone:stop_duration={dur:.3f}{fades}")
         jobs.append((["ffmpeg", "-y", "-v", "error", "-ss", f"{sh['start']:.3f}", "-i", str(sh["clip"]),
                       "-vf", vf, "-frames:v", str(nframes + tail), "-an", "-c:v", "libx264", *inter,
                       str(seg_dir / f"{i:03d}.mp4")],
@@ -1069,6 +1217,23 @@ def cmd_render(a):
     stage("picture joined, adding captions and sound")
     inputs = ["-i", str(raw)]
     vchain = "[0:v]"
+    glow = float(cfg.get("glow", 0) or 0)
+    if glow:  # soft halation around candles and lamps
+        sg = max(4, W / 96)
+        vchain = (f"[0:v]format=gbrp,split[gb0][gb1];[gb1]curves=all='0/0 0.55/0 1/1',gblur=sigma={sg:.0f}[gl];"
+                  f"[gb0][gl]blend=all_mode=screen:all_opacity={glow}:shortest=1,format=yuv420p,")
+    if cfg.get("caption_shade", 0):  # soft dark gradient under the subtitles
+        bands, top = 10, 0.30
+        for b in range(bands):
+            y0 = H * (1 - top * (bands - b) / bands)
+            vchain += f"drawbox=x=0:y={y0:.0f}:w=iw:h={H - y0:.0f}:color=black@{float(cfg['caption_shade']) / bands:.3f}:t=fill,"
+    lb = float(cfg.get("letterbox", 0) or 0)
+    if lb:  # cinema bars (e.g. 2.39); letterbox_ranges limits them to [[from, to], ...]
+        bar = max(0, round((H - W / lb) / 2))
+        rng = cfg.get("letterbox_ranges")
+        en = (":enable='" + "+".join(f"between(t,{a0},{b0})" for a0, b0 in rng) + "'") if rng else ""
+        vchain += (f"drawbox=x=0:y=0:w=iw:h={bar}:color=black:t=fill{en},"
+                   f"drawbox=x=0:y=ih-{bar}:w=iw:h={bar}:color=black:t=fill{en},")
     if cfg["captions"] != "off":
         ass = build / "captions.ass"
         write_ass(ass, timing, cfg, *FORMATS[cfg["format"]])  # libass scales to output
@@ -1076,18 +1241,21 @@ def cmd_render(a):
     else:
         vchain += "null"
     vchain += "[v]"
-    vo = find_audio(p, cfg, "voiceover")
+    vo = paced_vo or find_audio(p, cfg, "voiceover")
     mu = find_audio(p, cfg, "music")
     af, idx = [], 1
     if vo:
         inputs += ["-i", str(vo)]
-        af.append(f"[{idx}:a]aresample=48000,loudnorm=I=-16:TP=-1.5,apad[vo]")
+        af.append(f"[{idx}:a]aresample=48000,loudnorm=I=-16:TP=-1.5,{f"adelay={int(voff*1000)}|{int(voff*1000)}," if voff else ""}apad,asplit[vo][vk]")
         vi = idx
         idx += 1
     if mu:
         inputs += ["-stream_loop", "-1", "-i", str(mu)]
         mvol = cfg["music_volume"] if vo else 0.8
-        af.append(f"[{idx}:a]aresample=48000,volume={mvol},"
+        dips = cfg.get("music_dips") or []  # [[from, to, level], ...] smooth 0.5 s ramps
+        dexpr = "*".join(f"(1-(1-{lv})*clip(min((t-{a0})/0.5,({b0}-t)/0.5),0,1))" for a0, b0, lv in dips)
+        dipf = f"volume='{dexpr}':eval=frame," if dips else ""
+        af.append(f"[{idx}:a]aresample=48000,volume={mvol},{dipf}"
                   f"afade=t=out:st={max(0, total-1.5):.2f}:d=1.5[mu]")
         idx += 1
     if vo and mu:
@@ -1102,16 +1270,36 @@ def cmd_render(a):
         inputs += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
         af.append(f"[{idx}:a]anull[a]")
         idx += 1
+    if vo and not room:
+        af.append("[vk]anullsink")
     if room:  # the clips' own sound (pages, typing, rain) under everything, ducked by the voice
         inputs += ["-i", str(room)]
         af[-1] = af[-1].rsplit("[a]", 1)[0] + "[a0]"
         if vo:
             af.append(f"[{idx}:a]aresample=48000,volume={float(cfg['room_sound'])}[rm0]")
-            af.append(f"[{vi}:a]aresample=48000,loudnorm=I=-16:TP=-1.5,apad[vk]")
             af.append("[rm0][vk]sidechaincompress=threshold=0.05:ratio=3:attack=40:release=600[rm]")
         else:
             af.append(f"[{idx}:a]aresample=48000,volume={float(cfg['room_sound'])}[rm]")
         af.append("[a0][rm]amix=inputs=2:duration=first:normalize=0[a]")
+    ia = max(i for i, x in enumerate(af) if x.endswith("[a]"))
+    af[ia] = af[ia][:-3] + "[amain]"
+    labs = ["[amain]"]
+    for k, cue in enumerate(cfg.get("sfx") or []):  # sound design: {file, at, gain (dB)}
+        fp = ROOT / "library" / "sfx" / cue["file"]
+        if not fp.exists() or float(cue["at"]) >= total:
+            continue
+        inputs += ["-i", str(fp)]
+        ms = int(float(cue["at"]) * 1000)
+        af.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,"
+                  f"volume={float(cue.get('gain', -14))}dB,adelay={ms}|{ms}[fx{k}]")
+        labs.append(f"[fx{k}]")
+        idx += 1
+    master = f"aformat=channel_layouts=stereo,loudnorm=I={cfg.get('loudness', -14)}:TP=-1.0:LRA=11"
+    if len(labs) > 1:
+        af.append(f"{''.join(labs)}amix=inputs={len(labs)}:duration=first:normalize=0,{master},"
+                  f"atrim=0:{total:.3f}[a]")
+    else:
+        af.append(f"[amain]{master},atrim=0:{total:.3f}[a]")  # finite audio: no end-of-stream stall
     out = p / "out" / (f"{a.name}{'-draft' if a.draft else ''}.mp4")
     out.parent.mkdir(exist_ok=True)
     run(["ffmpeg", "-y", "-v", "error", *inputs,
@@ -1120,6 +1308,13 @@ def cmd_render(a):
          "-c:v", "libx264", *preset, "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-ar", "48000", "-b:a", "192k", "-movflags", "+faststart", str(out)])
     stage("done")
+    srt = out.with_suffix(".srt")  # subtitles file for YouTube (sentence by sentence)
+    def st_(x):
+        ms = int(round(x * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    srt.write_text("".join(f"{k}\n{st_(l['start'])} --> {st_(l['end'] + 0.2)}\n{txt}\n\n"
+                           for k, (l, txt) in enumerate(zip(timing["lines"],
+                                                            [x["text"] for x in cfg["lines"]]), 1)))
     r = write_chapters(p, cfg, timing)
     print(f"\nrendered {out}  ({total:.1f}s, {W}x{H})")
     if r:
