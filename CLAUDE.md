@@ -167,3 +167,7 @@ Then change the house style and `style.yaml` to match.
   a medium (shoulders down) and a close (detail); cut wide → medium → close. Side views are fine
   when the face stays hidden: framed from the neck down, a silhouette against the light, or
   head down, filmed a bit from behind the side.
+- 2026-12-19, **mirrors:** filming at the desk, the creator's face showed in the big mirror and
+  they redid the shot. Never put the camera straight behind them facing a mirror; film at an
+  angle (from the side) so the mirror shows the room, not their face. In the edit, check every
+  mirror/window shot and cut or blur any moment where the face is recognisable.
